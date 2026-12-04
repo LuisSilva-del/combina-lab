@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COMBI-QUEST — Liga da Contagem</title>
+  <!--
+  ============================================================
+  COMBI-QUEST — LIGA DA CONTAGEM (Quiz RPG de Análise Combinatória)
+  COMO PERSONALIZAR:
+  - Edite o objeto CONFIG no início do <script> (nome do jogo,
+    nome do grupo e integrantes), OU use o botão "✎ EDITAR NOMES"
+    na tela inicial (salvo automaticamente no navegador).
+  - Atalhos: 1-4 ou A-D atacam • Enter/Espaço avança • P/Esc pausa
+             M música • S efeitos • F tela cheia
+  ============================================================
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --t: clamp(22px, 4vh, 50px);
+      --pix: 'Press Start 2P', 'Courier New', monospace;
+      --read: 'Pixelify Sans', 'Trebuchet MS', Arial, sans-serif;
+      --ink: #121224;
+      --gold: #ffd43b;
+      --rpg-bg: #10162f;
+      --rpg-border: #eef4ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #070914;
+      color: #fff;
+      font-family: var(--read);
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* ---------------- CENÁRIOS & BIOMAS RPG ---------------- */
+    .rpg-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--sky);
+    }
+
+    /* Tela inicial: Crepúsculo Místico */
+    .rpg-bg.title-theme {
+      --sky: linear-gradient(180deg, #0b0e2d 0%, #1c1b54 45%, #4a2c7a 75%, #8f3f71 100%);
+    }
+
+    /* Fases 1-3: Floresta Esmeralda */
+    .rpg-bg.forest {
+      --sky: linear-gradient(180deg, #2780e3 0%, #58b8ff 52%, #a8ebff 100%);
+      --mtn1: #2a6e59;
+      --mtn2: #1f5443;
+      --floor: linear-gradient(180deg, #3bbf5a 0%, #248a3d 65%, #165e28 100%);
+      --plat: radial-gradient(ellipse at center, #7ef08a 0%, #37b84c 62%, #1a6b29 100%);
+    }
+
+    /* Fases 4-6: Deserto & Ruínas Douradas */
+    .rpg-bg.desert {
+      --sky: linear-gradient(180deg, #6b246e 0%, #d4524a 48%, #ffb259 100%);
+      --mtn1: #a64b2a;
+      --mtn2: #753019;
+      --floor: linear-gradient(180deg, #e8a445 0%, #c47625 65%, #874712 100%);
+      --plat: radial-gradient(ellipse at center, #ffe299 0%, #d99438 62%, #8c4d14 100%);
+    }
+
+    /* Fases 7-9: Vulcão & Caverna Mística */
+    .rpg-bg.volcano {
+      --sky: linear-gradient(180deg, #12091c 0%, #3b102c 55%, #8f1d2c 100%);
+      --mtn1: #2e1424;
+      --mtn2: #1a0a14;
+      --floor: linear-gradient(180deg, #422230 0%, #24101a 65%, #14080e 100%);
+      --plat: radial-gradient(ellipse at center, #ff7a45 0%, #a82828 60%, #4a0f18 100%);
+    }
+
+    /* Fase 10 & Hall da Fama: Salão do Campeão */
+    .rpg-bg.champion {
+      --sky: linear-gradient(180deg, #09061f 0%, #241259 50%, #5a248f 85%, #a855f7 100%);
+      --mtn1: #28165c;
+      --mtn2: #170b3b;
+      --floor: linear-gradient(180deg, #321b6e 0%, #1d0e47 65%, #10072b 100%);
+      --plat: radial-gradient(ellipse at center, #fff099 0%, #d49b1a 60%, #734406 100%);
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0 0 35% 0;
+      background-image:
+        radial-gradient(2px 2px at 8% 15%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 18% 45%, #ffe58a 50%, transparent 51%),
+        radial-gradient(3px 3px at 28% 20%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 42% 35%, #a8e6ff 50%, transparent 51%),
+        radial-gradient(3px 3px at 56% 12%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 68% 42%, #ffe58a 50%, transparent 51%),
+        radial-gradient(2px 2px at 78% 18%, #fff 50%, transparent 51%),
+        radial-gradient(3px 3px at 88% 30%, #ffb3f3 50%, transparent 51%),
+        radial-gradient(2px 2px at 94% 10%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 34% 62%, #fff 50%, transparent 51%);
+      animation: twinkle 2.4s steps(2) infinite;
+      opacity: .85;
+    }
+
+    .rpg-bg.forest .stars-layer {
+      display: none;
+    }
+
+    @keyframes twinkle {
+      50% {
+        opacity: .4;
+      }
+    }
+
+    /* Montanhas em camadas */
+    .mountains {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24%;
+      height: 36%;
+      pointer-events: none;
+    }
+
+    .mtn {
+      position: absolute;
+      bottom: 0;
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      background: var(--mtn1, #2b2266);
+    }
+
+    .mtn.back {
+      background: var(--mtn2, #1b1447);
+    }
+
+    /* Castelo da Liga ao fundo da tela inicial */
+    .bg-castle {
+      position: absolute;
+      left: 50%;
+      bottom: 23%;
+      transform: translateX(-50%);
+      width: clamp(160px, 24vw, 340px);
+      opacity: .42;
+      pointer-events: none;
+      filter: drop-shadow(0 0 18px rgba(255, 212, 59, .35));
+    }
+
+    /* Chão da tela inicial */
+    .title-ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24%;
+      background: linear-gradient(180deg, #273c6e 0%, #172347 50%, #0d142b 100%);
+      border-top: 4px solid #6b8cff;
+    }
+
+    /* Partículas mágicas flutuantes */
+    .magic-sparks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #ffd43b;
+      box-shadow: 0 0 8px #ffd43b;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) scale(.5);
+        opacity: 0;
+      }
+
+      20% {
+        opacity: .9;
+      }
+
+      80% {
+        opacity: .7;
+      }
+
+      100% {
+        transform: translateY(-10vh) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* ---------------- BOTÕES RETRÔ ---------------- */
+    .btn {
+      font-family: var(--pix);
+      font-size: clamp(11px, 1.45vw, 22px);
+      padding: .9em 1.35em;
+      background: #e52521;
+      color: #fff;
+      border: 4px solid #111;
+      border-radius: 8px;
+      box-shadow: 0 6px 0 #111, inset 0 3px 0 rgba(255, 255, 255, .35);
+      text-shadow: 2px 2px 0 #111;
+      transition: transform .08s, box-shadow .08s, filter .12s;
+      line-height: 1.3;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #111;
+    }
+
+    .btn.green {
+      background: #1ea849;
+    }
+
+    .btn.blue {
+      background: #2563eb;
+    }
+
+    .btn.purple {
+      background: #7c3aed;
+    }
+
+    .btn.gray {
+      background: #64748b;
+    }
+
+    .btn.gold {
+      background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
+      color: #111;
+      text-shadow: 2px 2px 0 #fff3bf;
+    }
+
+    .btn.big {
+      font-size: clamp(14px, 2.2vw, 34px);
+      padding: .85em 1.4em;
+    }
+
+    .btn.pulse {
+      animation: pulseBtn 1.1s ease-in-out infinite;
+    }
+
+    @keyframes pulseBtn {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.06);
+      }
+    }
+
+    .cbtn {
+      font-family: var(--pix);
+      font-size: clamp(8px, .82vw, 13px);
+      padding: .7em .9em;
+      background: rgba(12, 16, 40, .82);
+      color: #fff;
+      border: 3px solid #eef4ff;
+      border-radius: 6px;
+      box-shadow: 0 3px 0 #000;
+    }
+
+    .cbtn:hover {
+      background: #2563eb;
+    }
+
+    .cbtn.off {
+      opacity: .5;
+      text-decoration: line-through;
+    }
+
+    .ctrls {
+      position: fixed;
+      right: 1vw;
+      bottom: 1vh;
+      z-index: 120;
+      display: flex;
+      gap: .6vw;
+    }
+
+    /* ---------------- SPRITES & CORAÇÕES ---------------- */
+    .sprite {
+      display: block;
+      filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .35));
+    }
+
+    .sprite svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .idle-bob {
+      animation: idleBob 1.1s steps(2) infinite;
+    }
+
+    @keyframes idleBob {
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .hurt-blink {
+      animation: hurtBlink .1s steps(2) 10;
+    }
+
+    @keyframes hurtBlink {
+      50% {
+        opacity: .15;
+        filter: brightness(2.5) saturate(0);
+      }
+    }
+
+    .heart {
+      display: inline-block;
+      width: .95em;
+      height: .85em;
+      vertical-align: -.08em;
+    }
+
+    .badge-ico {
+      display: inline-block;
+      width: .9em;
+      height: .9em;
+      vertical-align: -.1em;
+    }
+
+    /* ---------------- 1. TELA INICIAL ---------------- */
+    .start-ui {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.1vh;
+      padding: 2.5vh 10vw 6vh;
+      text-align: center;
+    }
+
+    .logo {
+      font-family: var(--pix);
+      font-size: clamp(24px, min(5.6vw, 9vh), 92px);
+      line-height: 1.25;
+      letter-spacing: .04em;
+    }
+
+    .logo .w {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .logo .l {
+      display: inline-block;
+      -webkit-text-stroke: clamp(2px, .25vw, 4px) #111;
+      paint-order: stroke fill;
+      text-shadow: .07em .07em 0 #111;
+      animation: bobLetter 1.6s ease-in-out infinite;
+    }
+
+    @keyframes bobLetter {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-.12em);
+      }
+    }
+
+    .ribbon {
+      font-family: var(--pix);
+      font-size: clamp(10px, 1.45vw, 24px);
+      background: linear-gradient(90deg, #7c3aed, #2563eb, #7c3aed);
+      color: #ffe066;
+      padding: .75em 1.4em;
+      border: 4px solid #111;
+      box-shadow: 0 5px 0 #111;
+      text-shadow: 2px 2px 0 #111;
+      transform: rotate(-1deg);
+    }
+
+    .group-card {
+      background: rgba(16, 22, 47, .92);
+      color: #fff;
+      border: 4px solid #eef4ff;
+      box-shadow: 0 0 0 4px #111, 0 8px 0 #111;
+      border-radius: 10px;
+      padding: 1.4vh 2.4vw;
+      min-width: min(560px, 82vw);
+    }
+
+    .gc-title {
+      font-family: var(--pix);
+      font-size: clamp(11px, 1.35vw, 22px);
+      color: #ffd43b;
+      margin-bottom: .9vh;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .group-card ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .4vh 1.8vw;
+      font-weight: 700;
+      font-size: clamp(15px, min(1.85vw, 3.2vh), 30px);
+    }
+
+    .group-card li::before {
+      content: "◆ ";
+      color: #38bdf8;
+    }
+
+    .hint {
+      font-family: var(--pix);
+      font-size: clamp(7.5px, .82vw, 13px);
+      color: #e2e8f0;
+      text-shadow: 2px 2px 0 #000;
+      line-height: 1.9;
+    }
+
+    .edit-btn {
+      position: absolute;
+      top: 1.6vh;
+      left: 1.2vw;
+      z-index: 12;
+    }
+
+    /* Mascote Kubi e Treinador na tela inicial */
+    .start-kubi {
+      position: absolute;
+      left: 7%;
+      bottom: 15%;
+      width: clamp(86px, 13vw, 180px);
+      height: clamp(86px, 13vw, 180px);
+      z-index: 5;
+    }
+
+    .start-trainer {
+      position: absolute;
+      right: 7%;
+      bottom: 15%;
+      width: clamp(78px, 11vw, 155px);
+      height: clamp(96px, 14vw, 195px);
+      z-index: 5;
+    }
+
+    /* ---------------- 2. MAPA DA REGIÃO ---------------- */
+    .map-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 35%, rgba(56, 189, 248, .28) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(168, 85, 247, .28) 0%, transparent 45%),
+        linear-gradient(135deg, #1b4332 0%, #2d6a4f 35%, #40916c 65%, #1d3557 100%);
+    }
+
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .map-head {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2vh;
+      padding: 2vh 2vw;
+    }
+
+    .map-title {
+      font-family: var(--pix);
+      font-size: clamp(13px, 2.2vw, 36px);
+      color: #ffd43b;
+      text-shadow: 4px 4px 0 #111;
+      text-align: center;
+    }
+
+    .map-stats {
+      font-family: var(--pix);
+      font-size: clamp(9px, 1.15vw, 18px);
+      background: rgba(12, 16, 40, .85);
+      padding: .7em 1.3em;
+      border-radius: 8px;
+      border: 3px solid #eef4ff;
+      box-shadow: 0 4px 0 #000;
+      display: flex;
+      gap: 2.2vw;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .map-area {
+      position: absolute;
+      top: 20%;
+      bottom: 15%;
+      left: 4%;
+      right: 4%;
+      z-index: 5;
+    }
+
+    .map-path {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(46px, 5.8vw, 90px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 4px solid #111;
+      box-shadow: 0 5px 0 #111;
+      display: grid;
+      place-items: center;
+      font-family: var(--pix);
+      font-size: clamp(9px, 1vw, 16px);
+      color: #111;
+      z-index: 2;
+    }
+
+    .node.ok {
+      background: #ffd43b;
+    }
+
+    .node.bad {
+      background: #ef4444;
+      color: #fff;
+      text-shadow: 1px 1px 0 #111;
+    }
+
+    .node.cur {
+      background: #4ade80;
+      animation: nodePulse .9s ease-in-out infinite;
+    }
+
+    .node .mark {
+      position: absolute;
+      top: -34%;
+      right: -20%;
+      font-size: 1.2em;
+      background: #fff;
+      border: 3px solid #111;
+      border-radius: 50%;
+      width: 1.8em;
+      height: 1.8em;
+      display: grid;
+      place-items: center;
+    }
+
+    .node.coliseum {
+      border-radius: 14px;
+      width: clamp(60px, 7.2vw, 114px);
+      background: linear-gradient(180deg, #ffe066, #d97706);
+      color: #111;
+    }
+
+    .node.coliseum svg {
+      position: absolute;
+      bottom: 84%;
+      width: 82%;
+    }
+
+    @keyframes nodePulse {
+
+      0%,
+      100% {
+        box-shadow: 0 5px 0 #111, 0 0 0 0 rgba(74, 222, 128, .9);
+      }
+
+      50% {
+        box-shadow: 0 5px 0 #111, 0 0 0 14px rgba(74, 222, 128, 0);
+      }
+    }
+
+    .map-hero {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(46px, 5.5vw, 82px);
+      height: clamp(58px, 7vw, 102px);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .map-foot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4.5vh;
+      text-align: center;
+      z-index: 6;
+      font-family: var(--pix);
+      font-size: clamp(11px, 1.5vw, 24px);
+      color: #fff;
+      text-shadow: 3px 3px 0 #111;
+      padding: 0 2vw;
+    }
+
+    /* ---------------- 3. ARENA DE BATALHA ---------------- */
+    .battle-layout {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HUD RPG Superior */
+    .hud {
+      flex: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-items: center;
+      gap: .6vh 1.4vw;
+      padding: 1vh 1.6vw;
+      background: rgba(10, 14, 34, .88);
+      border-bottom: 4px solid #eef4ff;
+      box-shadow: 0 4px 0 #000;
+      font-family: var(--pix);
+    }
+
+    .hud .cell {
+      text-align: center;
+      min-width: 8vw;
+    }
+
+    .hud .lab {
+      color: #ffd43b;
+      font-size: clamp(8px, .9vw, 14px);
+      letter-spacing: .05em;
+    }
+
+    .hud .val {
+      font-size: clamp(11px, 1.45vw, 24px);
+      margin-top: .6vh;
+      white-space: nowrap;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .hud .grp .val {
+      max-width: 22vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tbar {
+      height: clamp(6px, .85vh, 11px);
+      background: #1e293b;
+      border: 2px solid #fff;
+      margin-top: .5vh;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .tbar i {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width .2s linear;
+    }
+
+    .hud .timer.warn .val {
+      color: #ff4757;
+      animation: warnPulse .5s ease-in-out infinite;
+    }
+
+    .hud .timer.warn .tbar i {
+      background: #ff4757;
+    }
+
+    @keyframes warnPulse {
+      50% {
+        transform: scale(1.22);
+      }
+    }
+
+    /* Palco de Batalha */
+    .stage {
+      position: relative;
+      flex: 0 0 36vh;
+      min-height: 170px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .stage-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36%;
+      background: var(--floor);
+      border-top: 4px solid rgba(0, 0, 0, .45);
+    }
+
+    .plat {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--plat);
+      border: 4px solid #111;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, .4), inset 0 -5px 0 rgba(0, 0, 0, .2);
+    }
+
+    .plat-ally {
+      left: 10%;
+      bottom: 10%;
+      width: clamp(140px, 22vw, 300px);
+      height: clamp(32px, 5.5vh, 60px);
+    }
+
+    .plat-enemy {
+      right: 10%;
+      bottom: 24%;
+      width: clamp(140px, 22vw, 300px);
+      height: clamp(32px, 5.5vh, 60px);
+    }
+
+    .fighter {
+      position: absolute;
+      z-index: 4;
+    }
+
+    .fighter.ally {
+      left: calc(10% + clamp(24px, 4.5vw, 68px));
+      bottom: 16%;
+      width: clamp(82px, 12vw, 165px);
+      height: clamp(82px, 12vw, 165px);
+    }
+
+    .fighter.enemy {
+      right: calc(10% + clamp(24px, 4.5vw, 68px));
+      bottom: 30%;
+      width: clamp(86px, 12.5vw, 175px);
+      height: clamp(86px, 12.5vw, 175px);
+    }
+
+    /* Caixas de Status RPG (HP / Nv.) */
+    .stat-box {
+      position: absolute;
+      z-index: 6;
+      background: rgba(16, 22, 47, .92);
+      border: 3px solid #eef4ff;
+      box-shadow: 0 0 0 3px #111, 0 5px 0 #111;
+      border-radius: 8px;
+      padding: .7vh 1.1vw;
+      width: clamp(175px, 23vw, 320px);
+      font-family: var(--pix);
+    }
+
+    .stat-box.ally-box {
+      left: 3%;
+      top: 10%;
+    }
+
+    .stat-box.enemy-box {
+      right: 3%;
+      top: 10%;
+    }
+
+    .sb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-size: clamp(8px, .95vw, 15px);
+      margin-bottom: .6vh;
+    }
+
+    .sb-name {
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-lvl {
+      color: #ffd43b;
+      font-size: .82em;
+      flex: none;
+    }
+
+    .hp-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(7px, .75vw, 11px);
+      color: #ffd43b;
+    }
+
+    .hp-bar {
+      flex: 1;
+      height: clamp(8px, 1.2vh, 14px);
+      background: #1e293b;
+      border: 2px solid #fff;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width .55s ease-out, background .3s;
+    }
+
+    .xp-bar {
+      margin-top: .5vh;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      width: 10%;
+      background: #38bdf8;
+      transition: width .5s ease-out;
+    }
+
+    /* Projétil e Texto Flutuante de Combate */
+    .projectile {
+      position: absolute;
+      width: clamp(22px, 3vw, 42px);
+      height: clamp(22px, 3vw, 42px);
+      border-radius: 50%;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .float-txt {
+      position: absolute;
+      font-family: var(--pix);
+      color: #ffd43b;
+      font-size: clamp(13px, 1.8vw, 28px);
+      text-shadow: 3px 3px 0 #111;
+      z-index: 30;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Painel Inferior: Pergunta RPG + 4 Ataques */
+    .battle-ui {
+      flex: 1;
+      min-height: 0;
+      background: linear-gradient(180deg, #131a3a 0%, #0a0e24 100%);
+      border-top: 4px solid #eef4ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.8vh 2.8vw 4.8vh;
+    }
+
+    .panel {
+      width: min(1500px, 100%);
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5vh;
+      overflow: auto;
+      padding: 1.2em .4em .4em;
+    }
+
+    .qbox {
+      position: relative;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 4px solid #111;
+      outline: 3px solid #94a3b8;
+      border-radius: 10px;
+      box-shadow: 0 6px 0 #000;
+      padding: 2vh 2vw 1.6vh;
+    }
+
+    .qtag {
+      position: absolute;
+      top: 0;
+      left: 1.2em;
+      transform: translateY(-60%);
+      background: var(--tagc, #e52521);
+      color: #fff;
+      font-family: var(--pix);
+      font-size: clamp(8px, .95vw, 15px);
+      padding: .55em .9em;
+      border: 3px solid #111;
+      text-shadow: 2px 2px 0 #111;
+    }
+
+    .qnum {
+      position: absolute;
+      top: 0;
+      right: 1.2em;
+      transform: translateY(-60%);
+      background: #111;
+      color: #ffd43b;
+      font-family: var(--pix);
+      font-size: clamp(8px, .95vw, 15px);
+      padding: .55em .9em;
+      border: 3px solid #111;
+    }
+
+    .qtext {
+      font-weight: 600;
+      font-size: clamp(16px, min(2.15vw, 3.8vh), 40px);
+      line-height: 1.3;
+    }
+
+    .qtext b {
+      color: #b91c1c;
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.3vh 1.5vw;
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      background: #fffbeb;
+      color: #0f172a;
+      border: 4px solid #111;
+      border-radius: 10px;
+      box-shadow: 0 5px 0 #000;
+      padding: .95vh 1.2vw;
+      font-weight: 700;
+      font-size: clamp(18px, min(2.4vw, 4.2vh), 46px);
+      text-align: left;
+      transition: transform .08s, box-shadow .08s, background .15s;
+    }
+
+    .opt:hover {
+      transform: translateY(-2px);
+      background: #fef08a;
+    }
+
+    .opt:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #000;
+    }
+
+    .opt .key {
+      flex: none;
+      width: clamp(32px, 3.1vw, 56px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      background: #2563eb;
+      border: 3px solid #111;
+      border-radius: 6px;
+      font-family: var(--pix);
+      font-size: clamp(11px, 1.2vw, 21px);
+      color: #fff;
+      text-shadow: 2px 2px 0 #111;
+    }
+
+    .opts.locked .opt {
+      pointer-events: none;
+    }
+
+    .opt.correct {
+      background: #4ade80;
+      animation: okPop .4s;
+    }
+
+    .opt.correct .key {
+      background: #15803d;
+    }
+
+    .opt.wrong {
+      background: #ef4444;
+      color: #fff;
+      animation: shake .4s;
+    }
+
+    .opt.dim {
+      opacity: .42;
+    }
+
+    @keyframes okPop {
+      50% {
+        transform: scale(1.04);
+      }
+    }
+
+    @keyframes shake {
+
+      20%,
+      60% {
+        transform: translateX(-8px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(8px);
+      }
+    }
+
+    .pausebtn {
+      position: fixed;
+      left: 1vw;
+      bottom: 1vh;
+      z-index: 115;
+    }
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: #ff1e1e;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* ---------------- MODAIS ---------------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 22, .72);
+      display: none;
+      place-items: center;
+      z-index: 60;
+      padding: 2.5vh 3vw;
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .mcard {
+      width: min(1200px, 100%);
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      color: #111;
+      border: 5px solid #111;
+      border-radius: 12px;
+      box-shadow: 0 10px 0 #000;
+      overflow: hidden;
+      animation: popIn .35s cubic-bezier(.2, 1.4, .4, 1);
+    }
+
+    .mcard.small {
+      width: min(700px, 100%);
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(.65) translateY(35px);
+        opacity: 0;
+      }
+    }
+
+    .mhead {
+      flex: none;
+      padding: 1.6vh 2.2vw;
+      font-family: var(--pix);
+      font-size: clamp(14px, 2.2vw, 38px);
+      color: #fff;
+      background: #16a34a;
+      text-shadow: 3px 3px 0 #111;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1vw;
+      flex-wrap: wrap;
+    }
+
+    .mhead.bad {
+      background: #dc2626;
+    }
+
+    .mhead.time {
+      background: #ea580c;
+    }
+
+    .mhead.blue {
+      background: #2563eb;
+    }
+
+    .mhead small {
+      font-size: .5em;
+      background: rgba(0, 0, 0, .35);
+      padding: .55em .8em;
+      border-radius: 6px;
+    }
+
+    .mbody {
+      flex: 1;
+      overflow: auto;
+      padding: 2vh 2.4vw;
+      font-size: clamp(16px, min(1.9vw, 3.4vh), 34px);
+      line-height: 1.38;
+    }
+
+    .ansline {
+      padding: 1vh 1.2vw;
+      border-radius: 8px;
+      border: 3px solid #111;
+      margin-bottom: 1.5vh;
+      font-weight: 700;
+    }
+
+    .ansline.ok {
+      background: #dcfce7;
+    }
+
+    .ansline.bad {
+      background: #fee2e2;
+    }
+
+    .ansline .you {
+      display: block;
+      font-weight: 500;
+      font-size: .85em;
+      margin-top: .3em;
+      color: #991b1b;
+    }
+
+    .mbody h3 {
+      font-family: var(--pix);
+      font-size: clamp(10px, 1.15vw, 19px);
+      color: #1d4ed8;
+      margin: .4vh 0 1vh;
+    }
+
+    .steps {
+      list-style: none;
+      counter-reset: s;
+    }
+
+    .steps li {
+      counter-increment: s;
+      position: relative;
+      padding-left: 2.3em;
+      margin: .9vh 0;
+    }
+
+    .steps li::before {
+      content: counter(s);
+      position: absolute;
+      left: 0;
+      top: .08em;
+      width: 1.65em;
+      height: 1.65em;
+      display: grid;
+      place-items: center;
+      background: #ffd43b;
+      border: 3px solid #111;
+      font-family: var(--pix);
+      font-size: .6em;
+      color: #111;
+    }
+
+    .f {
+      display: inline-block;
+      background: #dbeafe;
+      border: 2px solid #60a5fa;
+      border-radius: 6px;
+      padding: 0 .32em;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #1e3a8a;
+    }
+
+    .tip {
+      margin-top: 1.4vh;
+      background: #fef9c3;
+      border: 3px dashed #ca8a04;
+      border-radius: 8px;
+      padding: 1vh 1.2vw;
+      font-size: .92em;
+    }
+
+    .mfoot {
+      flex: none;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1.2vw;
+      padding: 1.5vh 2.2vw 2.2vh;
+      background: #f1f5f9;
+      border-top: 3px solid #111;
+    }
+
+    .edit label {
+      display: block;
+      font-family: var(--pix);
+      font-size: clamp(9px, .95vw, 14px);
+      margin: 1.2vh 0 .5vh;
+      color: #1d4ed8;
+    }
+
+    .edit input,
+    .edit textarea {
+      width: 100%;
+      font-family: var(--read);
+      font-size: clamp(16px, 1.45vw, 23px);
+      padding: .5em .65em;
+      border: 3px solid #111;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .pause-box {
+      font-family: var(--pix);
+      text-align: center;
+      color: #fff;
+    }
+
+    .pause-box h2 {
+      font-size: clamp(26px, 5.5vw, 84px);
+      text-shadow: 6px 6px 0 #7c3aed;
+      margin-bottom: 4vh;
+      animation: bobLetter 1.4s ease-in-out infinite;
+    }
+
+    /* ---------------- TRANSIÇÃO DE BATALHA (ÍRIS) ---------------- */
+    #iris {
+      position: fixed;
+      inset: 0;
+      background: #070914;
+      z-index: 100;
+      clip-path: circle(0% at 50% 50%);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .iris-card {
+      opacity: 0;
+      transition: opacity .25s;
+      text-align: center;
+      font-family: var(--pix);
+      color: #fff;
+      padding: 2vh 4vw;
+    }
+
+    .iris-card.show {
+      opacity: 1;
+    }
+
+    .iris-card .big {
+      font-size: clamp(18px, 3.5vw, 56px);
+      color: #ffd43b;
+      text-shadow: 4px 4px 0 #7c3aed;
+      margin-bottom: 2.5vh;
+    }
+
+    .iris-card .vs-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3vw;
+      margin: 2vh 0;
+    }
+
+    .iris-card .vs-sprite {
+      width: clamp(72px, 10vw, 130px);
+      height: clamp(72px, 10vw, 130px);
+    }
+
+    .iris-card .boss-name {
+      font-size: clamp(12px, 1.8vw, 28px);
+      margin-top: 1.5vh;
+    }
+
+    .iris-card .topic {
+      margin-top: 2vh;
+      font-size: clamp(10px, 1.25vw, 20px);
+      color: #38bdf8;
+    }
+
+    /* ---------------- 4. HALL DA FAMA (FINAL) ---------------- */
+    .podium {
+      position: absolute;
+      left: 50%;
+      bottom: 16%;
+      transform: translateX(-50%);
+      width: clamp(220px, 34vw, 460px);
+      height: clamp(70px, 12vh, 130px);
+      background: linear-gradient(180deg, #ffd43b 0%, #d97706 100%);
+      border: 5px solid #111;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 8px 0 #000, inset 0 6px 0 #fff3bf;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      font-family: var(--pix);
+      font-size: clamp(11px, 1.5vw, 24px);
+      color: #111;
+    }
+
+    .trophy-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: calc(16% + clamp(70px, 12vh, 130px));
+      transform: translateX(-50%);
+      width: clamp(68px, 9vw, 120px);
+      z-index: 4;
+      filter: drop-shadow(0 0 18px rgba(255, 212, 59, .85));
+      animation: idleBob 1.2s ease-in-out infinite;
+    }
+
+    .end-trainer {
+      position: absolute;
+      left: 6%;
+      bottom: 16%;
+      width: clamp(70px, 9.5vw, 130px);
+      height: clamp(86px, 12vw, 165px);
+      z-index: 5;
+    }
+
+    .end-kubi {
+      position: absolute;
+      right: 6%;
+      bottom: 16%;
+      width: clamp(74px, 10vw, 136px);
+      height: clamp(74px, 10vw, 136px);
+      z-index: 5;
+    }
+
+    .results {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 2.5vh 3vw;
+      background: rgba(5, 8, 22, .6);
+    }
+
+    .results.show {
+      display: grid;
+    }
+
+    .rcard {
+      width: min(1080px, 100%);
+      max-height: 94vh;
+      overflow: auto;
+      background: #fff;
+      color: #111;
+      border: 5px solid #111;
+      border-radius: 12px;
+      box-shadow: 0 10px 0 #000;
+      animation: popIn .45s cubic-bezier(.2, 1.4, .4, 1);
+      text-align: center;
+    }
+
+    .rhead {
+      font-family: var(--pix);
+      font-size: clamp(15px, 2.4vw, 40px);
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      color: #ffd43b;
+      text-shadow: 3px 3px 0 #111;
+      padding: 1.8vh 2vw;
+    }
+
+    .rbody {
+      padding: 2vh 2.4vw;
+    }
+
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 1.4vw;
+      margin: .3vh 0 1.2vh;
+    }
+
+    .stars-row svg {
+      width: clamp(38px, 4.8vw, 80px);
+      height: auto;
+    }
+
+    .rank {
+      display: inline-block;
+      font-family: var(--pix);
+      font-size: clamp(12px, 1.85vw, 30px);
+      background: #ffd43b;
+      border: 4px solid #111;
+      box-shadow: 0 5px 0 #111;
+      padding: .65em 1em;
+      border-radius: 8px;
+      margin-bottom: 1vh;
+    }
+
+    .rank-msg {
+      font-size: clamp(15px, 1.7vw, 28px);
+      font-weight: 600;
+      margin: .8vh 0 1.8vh;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2vw;
+      margin-bottom: 1.8vh;
+    }
+
+    .stat {
+      background: #f1f5f9;
+      border: 3px solid #111;
+      border-radius: 8px;
+      padding: 1.1vh .6vw;
+    }
+
+    .stat .lab {
+      font-family: var(--pix);
+      font-size: clamp(7.5px, .85vw, 13px);
+      color: #1d4ed8;
+    }
+
+    .stat .val {
+      font-family: var(--pix);
+      font-size: clamp(13px, 1.9vw, 32px);
+      margin-top: .9vh;
+    }
+
+    .review {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .55vw;
+      margin-bottom: 1.5vh;
+    }
+
+    .review span {
+      font-family: var(--pix);
+      font-size: clamp(8px, .82vw, 13px);
+      padding: .65em .55em;
+      border: 3px solid #111;
+      border-radius: 6px;
+    }
+
+    .review .ok {
+      background: #4ade80;
+    }
+
+    .review .bad {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .rgroup {
+      font-size: clamp(14px, 1.35vw, 21px);
+      color: #475569;
+      margin-bottom: 1.6vh;
+      font-weight: 600;
+    }
+
+    .rbtns {
+      display: flex;
+      justify-content: center;
+      gap: 1.5vw;
+      flex-wrap: wrap;
+      padding-bottom: .8vh;
+    }
+
+    .burst {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      z-index: 35;
+      pointer-events: none;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .opts {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .start-ui {
+        padding: 2vh 5vw 6vh;
+      }
+
+      .start-kubi,
+      .start-trainer {
+        opacity: .45;
+      }
+
+      .stage {
+        flex: 0 0 28vh;
+      }
+
+      .qnum {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============ 1. TELA INICIAL ============ -->
+  <section id="scr-start" class="screen active">
+    <div class="rpg-bg title-theme">
+      <div class="stars-layer"></div>
+      <div class="mountains">
+        <div class="mtn back" style="left:-8%;width:45%;height:88%"></div>
+        <div class="mtn back" style="left:58%;width:48%;height:95%"></div>
+        <div class="mtn" style="left:16%;width:38%;height:72%"></div>
+        <div class="mtn" style="left:46%;width:36%;height:68%"></div>
+      </div>
+      <!-- Castelo da Liga ao fundo -->
+      <svg class="bg-castle" viewBox="0 0 80 60" shape-rendering="crispEdges">
+        <rect x="30" y="6" width="20" height="20" fill="#312e81" stroke="#c4b5fd" stroke-width="1" />
+        <polygon points="30,6 40,-2 50,6" fill="#ffd43b" />
+        <rect x="10" y="22" width="60" height="38" fill="#1e1b4b" stroke="#c4b5fd" stroke-width="1" />
+        <rect x="10" y="14" width="12" height="10" fill="#312e81" />
+        <rect x="58" y="14" width="12" height="10" fill="#312e81" />
+        <rect x="35" y="40" width="10" height="20" fill="#ffd43b" opacity=".65" />
+      </svg>
+      <div class="title-ground"></div>
+      <div class="magic-sparks" id="start-sparks"></div>
+    </div>
+
+    <div class="sprite start-kubi idle-bob" id="start-kubi"></div>
+    <div class="sprite start-trainer idle-bob" id="start-trainer"></div>
+
+    <div class="start-ui">
+      <div class="logo" id="logo"></div>
+      <div class="ribbon">LIGA DA ANÁLISE COMBINATÓRIA</div>
+      <div class="group-card">
+        <div class="gc-title" id="gc-title"></div>
+        <ul id="gc-members"></ul>
+      </div>
+      <button class="btn gold big pulse" id="btn-start">▶ INICIAR JORNADA</button>
+      <div class="hint">10 BATALHAS • 60s POR TURNO • TECLAS 1-4 ou A-D ATACAM<br>ENTER AVANÇA • P PAUSA • F TELA CHEIA
+      </div>
+    </div>
+
+    <button class="cbtn edit-btn" id="btn-edit">✎ EDITAR NOMES</button>
+  </section>
+
+  <!-- ============ 2. MAPA DA REGIÃO ============ -->
+  <section id="scr-map" class="screen">
+    <div class="map-bg"></div>
+    <div class="map-grid"></div>
+    <div class="map-head">
+      <div class="map-title">REGIÃO DE KANTORIA · RUMO À LIGA</div>
+      <div class="map-stats" id="map-stats"></div>
+    </div>
+    <div class="map-area" id="map-area">
+      <svg class="map-path" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline id="path-shadow" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round"
+          stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        <polyline id="path-bg" fill="none" stroke="#f8fafc" stroke-width="6" stroke-dasharray="3 12"
+          stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        <polyline id="path-done" fill="none" stroke="#ffd43b" stroke-width="7" stroke-linecap="round"
+          stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </svg>
+    </div>
+    <div class="map-foot" id="map-foot"></div>
+  </section>
+
+  <!-- ============ 3. ARENA DE BATALHA ============ -->
+  <section id="scr-level" class="screen">
+    <div class="rpg-bg forest" id="level-world">
+      <div class="stars-layer"></div>
+      <div class="mountains">
+        <div class="mtn back" style="left:-5%;width:42%;height:90%"></div>
+        <div class="mtn back" style="left:55%;width:50%;height:96%"></div>
+        <div class="mtn" style="left:20%;width:35%;height:68%"></div>
+      </div>
+    </div>
+
+    <div class="battle-layout">
+      <!-- HUD RPG -->
+      <div class="hud">
+        <div class="cell grp">
+          <div class="lab">GRUPO</div>
+          <div class="val" id="h-group"></div>
+        </div>
+        <div class="cell">
+          <div class="lab">PONTOS</div>
+          <div class="val" id="h-score">000000</div>
+        </div>
+        <div class="cell">
+          <div class="lab">INSÍGNIAS</div>
+          <div class="val" id="h-badges"></div>
+        </div>
+        <div class="cell">
+          <div class="lab">VIDAS</div>
+          <div class="val" id="h-lives"></div>
+        </div>
+        <div class="cell">
+          <div class="lab">BATALHA</div>
+          <div class="val" id="h-stage">1/10</div>
+        </div>
+        <div class="cell timer" id="h-timer">
+          <div class="lab">TEMPO</div>
+          <div class="val" id="h-time">60</div>
+          <div class="tbar"><i id="h-tbar"></i></div>
+        </div>
+      </div>
+
+      <!-- Palco de Batalha -->
+      <div class="stage" id="battle-stage">
+        <div class="stage-floor"></div>
+        <div class="plat plat-ally"></div>
+        <div class="plat plat-enemy"></div>
+
+        <!-- Caixa Status Aliado -->
+        <div class="stat-box ally-box">
+          <div class="sb-top">
+            <span class="sb-name">KUBI</span>
+            <span class="sb-lvl" id="ally-lvl">Nv. 10</span>
+          </div>
+          <div class="hp-row">
+            <span>HP</span>
+            <div class="hp-bar">
+              <div class="hp-fill" id="ally-hp"></div>
+            </div>
+          </div>
+          <div class="xp-bar">
+            <div class="xp-fill" id="ally-xp"></div>
+          </div>
+        </div>
+
+        <!-- Caixa Status Inimigo -->
+        <div class="stat-box enemy-box">
+          <div class="sb-top">
+            <span class="sb-name" id="enemy-name">SLIME TRIPLO</span>
+            <span class="sb-lvl" id="enemy-lvl">Nv. 5</span>
+          </div>
+          <div class="hp-row">
+            <span>HP</span>
+            <div class="hp-bar">
+              <div class="hp-fill" id="enemy-hp"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sprites dos Combatentes -->
+        <div class="sprite fighter ally idle-bob" id="ally-sprite"></div>
+        <div class="sprite fighter enemy idle-bob" id="enemy-sprite"></div>
+      </div>
+
+      <!-- Caixa de Pergunta + Ataques -->
+      <div class="battle-ui">
+        <div class="panel">
+          <div class="qbox">
+            <span class="qtag" id="qtag"></span>
+            <span class="qnum" id="qnum"></span>
+            <p class="qtext" id="qtext"></p>
+          </div>
+          <div class="opts" id="opts"></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="cbtn pausebtn" id="btn-pause">❚❚ PAUSA (P)</button>
+  </section>
+
+  <!-- ============ 4. HALL DA FAMA (FINAL) ============ -->
+  <section id="scr-end" class="screen">
+    <div class="rpg-bg champion">
+      <div class="stars-layer"></div>
+      <div class="title-ground"></div>
+      <div class="magic-sparks" id="end-sparks"></div>
+    </div>
+
+    <div class="trophy-wrap" id="trophy">
+      <svg viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <rect x="6" y="2" width="12" height="10" fill="#ffd43b" stroke="#111" stroke-width="1" />
+        <rect x="3" y="4" width="3" height="5" fill="#f59f00" stroke="#111" stroke-width="1" />
+        <rect x="18" y="4" width="3" height="5" fill="#f59f00" stroke="#111" stroke-width="1" />
+        <rect x="10" y="12" width="4" height="5" fill="#f59f00" stroke="#111" stroke-width="1" />
+        <rect x="7" y="17" width="10" height="3" fill="#ffd43b" stroke="#111" stroke-width="1" />
+        <rect x="5" y="20" width="14" height="3" fill="#7c3aed" stroke="#111" stroke-width="1" />
+        <rect x="9" y="5" width="2" height="4" fill="#fff3bf" />
+      </svg>
+    </div>
+    <div class="podium">HALL DA FAMA</div>
+    <div class="sprite end-trainer" id="end-trainer"></div>
+    <div class="sprite end-kubi" id="end-kubi"></div>
+    <div class="results" id="results"></div>
+  </section>
+
+  <!-- ============ MODAIS & OVERLAYS ============ -->
+  <div class="modal" id="modal">
+    <div class="mcard">
+      <div class="mhead" id="m-head"></div>
+      <div class="mbody" id="m-body"></div>
+      <div class="mfoot"><button class="btn green" id="btn-next">PRÓXIMA BATALHA ▶</button></div>
+    </div>
+  </div>
+
+  <div class="modal" id="pause">
+    <div class="pause-box">
+      <h2>PAUSA</h2>
+      <button class="btn gold big" id="btn-resume">▶ CONTINUAR</button>
+    </div>
+  </div>
+
+  <div class="modal edit" id="edit">
+    <div class="mcard small">
+      <div class="mhead blue">EDITAR NOMES DA EQUIPE</div>
+      <div class="mbody">
+        <label for="in-game">NOME DO JOGO</label><input id="in-game" maxlength="36">
+        <label for="in-group">NOME DO GRUPO</label><input id="in-group" maxlength="30">
+        <label for="in-members">INTEGRANTES (UM POR LINHA)</label><textarea id="in-members" rows="5"></textarea>
+      </div>
+      <div class="mfoot">
+        <button class="btn gray" id="edit-cancel">CANCELAR</button>
+        <button class="btn green" id="edit-save">SALVAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <div id="iris">
+    <div class="iris-card" id="iris-card"></div>
+  </div>
+
+  <div class="ctrls">
+    <button class="cbtn" id="btn-music">♪ MÚSICA</button>
+    <button class="cbtn" id="btn-sfx">♫ EFEITOS</button>
+    <button class="cbtn" id="btn-fs">⛶ TELA CHEIA</button>
+  </div>
+
+  <script>
+    /* =====================================================
+       ✏️  CONFIGURAÇÃO PERSONALIZÁVEL DO JOGO
+       Edite aqui ou use o botão "✎ EDITAR NOMES" na tela inicial
+       ===================================================== */
+    const CONFIG = {
+      gameName: "COMBI-QUEST",
+      groupName: "GRUPO 1",
+      members: ["Integrante 1", "Integrante 2", "Integrante 3", "Integrante 4"],
+      timePerQuestion: 60, // segundos por turno
+      startLives: 5        // vidas iniciais
+    };
+
+    /* =====================================================
+       TÓPICOS E AS 10 PERGUNTAS DE ANÁLISE COMBINATÓRIA
+       (A 1ª alternativa de cada pergunta é sempre a correta;
+        o jogo embaralha automaticamente a cada partida)
+       ===================================================== */
+    const TAGS = {
+      pfc: { name: "PRINCÍPIO FUNDAMENTAL DA CONTAGEM", color: "#e52521" },
+      perm: { name: "PERMUTAÇÃO", color: "#7c3aed" },
+      arr: { name: "ARRANJO", color: "#2563eb" },
+      comb: { name: "COMBINAÇÃO", color: "#16a34a" }
+    };
+
+    const QUESTIONS = [
+      {
+        tag: "pfc",
+        boss: "Slime Triplo",
+        lvl: "Nv. 5",
+        sprite: "slime",
+        q: "Para iniciar a jornada, o treinador deve montar um kit com <b>1 criatura inicial, 1 mochila e 1 amuleto</b>. A guilda oferece <b>3 criaturas, 4 mochilas e 2 amuletos</b>. Quantos kits iniciais diferentes podem ser montados?",
+        options: ["24", "9", "14", "48"],
+        steps: [
+          "Montar o kit envolve 3 escolhas independentes que acontecem juntas: criatura, mochila e amuleto.",
+          "Pelo <b>Princípio Fundamental da Contagem (PFC)</b>, multiplicamos o número de opções de cada etapa.",
+          "<span class='f'>3 × 4 × 2 = 24</span>",
+          "Resposta: <b>24 kits iniciais</b>."
+        ],
+        tip: "Somar (3 + 4 + 2 = 9) só vale quando escolhemos uma opção OU outra; quando escolhemos uma E outra, multiplicamos!"
+      },
+      {
+        tag: "pfc",
+        boss: "Golem do Cofre",
+        lvl: "Nv. 8",
+        sprite: "golem",
+        q: "O portão da masmorra exige um código de <b>3 algarismos distintos</b> (de 0 a 9) que seja <b>ímpar</b> e <b>não comece com 0</b>. Quantos códigos diferentes são possíveis?",
+        options: ["320", "360", "405", "500"],
+        steps: [
+          "Comece pelas posições com restrição! Para ser <b>ímpar</b>, o 3º algarismo só pode ser 1, 3, 5, 7 ou 9 → <b>5 opções</b>.",
+          "1º algarismo: não pode ser 0 e nem repetir o 3º algarismo usado → <span class='f'>10 − 2 = 8</span> opções.",
+          "2º algarismo: agora o 0 pode entrar, mas não pode repetir os 2 já usados → <span class='f'>10 − 2 = 8</span> opções.",
+          "Pelo PFC: <span class='f'>8 × 8 × 5 = 320</span> códigos."
+        ],
+        tip: "Em problemas de números com restrição no começo e no fim, preencha sempre as extremidades antes do meio!"
+      },
+      {
+        tag: "perm",
+        boss: "Coruja Rúnica",
+        lvl: "Nv. 12",
+        sprite: "owl",
+        q: "Um pergaminho antigo traz a palavra <b>PODER</b>. Quantos anagramas dessa palavra começam com <b>consoante</b>?",
+        options: ["72", "120", "48", "36"],
+        steps: [
+          "PODER tem 5 letras distintas: P, O, D, E, R. As consoantes são P, D e R → <b>3 opções</b> para a 1ª posição.",
+          "Escolhida a 1ª letra, permutamos as 4 letras restantes: <span class='f'>P₄ = 4! = 4 × 3 × 2 × 1 = 24</span>.",
+          "Multiplicando: <span class='f'>3 × 24 = 72</span> anagramas."
+        ],
+        tip: "120 = 5! seria o total de anagramas sem a exigência de começar por consoante."
+      },
+      {
+        tag: "perm",
+        boss: "Fênix Espelhada",
+        lvl: "Nv. 15",
+        sprite: "phoenix",
+        q: "Para quebrar o selo do templo, é preciso reorganizar as letras da palavra <b>TATICA</b>. Quantos anagramas <b>distintos</b> podem ser formados?",
+        options: ["180", "720", "360", "90"],
+        steps: [
+          "TATICA tem 6 letras: <b>T</b> aparece 2 vezes, <b>A</b> aparece 2 vezes, I aparece 1 vez e C aparece 1 vez.",
+          "Sem repetições seriam <span class='f'>6! = 720</span> anagramas, mas trocar letras iguais não gera uma palavra nova.",
+          "Usamos <b>permutação com repetição</b>: <span class='f'>6! ÷ (2! · 2!) = 720 ÷ (2 · 2) = 720 ÷ 4</span>",
+          "Resultado: <b>180 anagramas distintos</b>."
+        ],
+        tip: "Sempre divida o fatorial do total pelo fatorial da quantidade de cada letra repetida."
+      },
+      {
+        tag: "arr",
+        boss: "Raijin Veloz",
+        lvl: "Nv. 19",
+        sprite: "raijin",
+        q: "Na Grande Arena, <b>7 guerreiros</b> disputam o torneio. De quantas maneiras diferentes podem ser definidos o <b>Campeão (1º), o Vice (2º) e o 3º colocado</b>?",
+        options: ["210", "35", "343", "42"],
+        steps: [
+          "A <b>ordem importa</b>: terminar em 1º é diferente de terminar em 2º ou 3º. Portanto, é <b>arranjo</b>.",
+          "<span class='f'>A(7,3) = 7! ÷ (7 − 3)! = 7! ÷ 4!</span>",
+          "<span class='f'>= 7 × 6 × 5 = 210</span> pódios diferentes."
+        ],
+        tip: "35 é C(7,3), que serviria apenas para escolher 3 classificados sem definir quem ficou em 1º, 2º ou 3º."
+      },
+      {
+        tag: "comb",
+        boss: "Mago Arcano",
+        lvl: "Nv. 24",
+        sprite: "mage",
+        q: "Um treinador capturou <b>8 criaturas</b> diferentes e precisa escolher <b>3</b> delas para formar seu time titular (todas com a mesma função). Quantos times diferentes podem ser formados?",
+        options: ["56", "336", "24", "112"],
+        steps: [
+          "A <b>ordem NÃO importa</b>: escolher {A, B, C} forma o mesmo time que {C, B, A}. Logo, é <b>combinação</b>.",
+          "<span class='f'>C(8,3) = 8! ÷ (3! · 5!)</span>",
+          "<span class='f'>= (8 × 7 × 6) ÷ (3 × 2 × 1) = 336 ÷ 6 = 56</span> times."
+        ],
+        tip: "Teste de ouro: troque dois escolhidos de ordem. Se o grupo continua igual, use Combinação!"
+      },
+      {
+        tag: "comb",
+        boss: "Salamandra Ígnea",
+        lvl: "Nv. 28",
+        sprite: "salamander",
+        q: "Na taverna há <b>5 guerreiros e 4 magos</b>. Quantos grupos de expedição formados por <b>exatamente 3 guerreiros e 2 magos</b> podem ser montados?",
+        options: ["60", "16", "126", "120"],
+        steps: [
+          "Escolher 3 dentre 5 guerreiros: <span class='f'>C(5,3) = (5 × 4 × 3) ÷ (3 × 2 × 1) = 10</span>.",
+          "Escolher 2 dentre 4 magos: <span class='f'>C(4,2) = (4 × 3) ÷ (2 × 1) = 6</span>.",
+          "Como as duas escolhas acontecem juntas (E), aplicamos o PFC: <span class='f'>10 × 6 = 60</span> grupos."
+        ],
+        tip: "126 = C(9,5) ignora a regra de quantos guerreiros e magos o grupo precisa ter; 16 = 10 + 6 é o erro de somar em vez de multiplicar."
+      },
+      {
+        tag: "perm",
+        boss: "Espectro Gêmeo",
+        lvl: "Nv. 33",
+        sprite: "specter",
+        q: "<b>6 heróis</b>, entre eles os irmãos <b>Léo e Bia</b>, vão cruzar uma ponte estreita em fila indiana. De quantas maneiras a fila pode ser formada se os dois irmãos precisarem ficar <b>sempre juntos</b>?",
+        options: ["240", "120", "720", "480"],
+        steps: [
+          "Truque do bloco: junte Léo e Bia em um único bloco <b>[LB]</b>. Agora temos 5 elementos para ordenar: [LB] + 4 heróis.",
+          "Permutando esses 5 elementos: <span class='f'>5! = 5 × 4 × 3 × 2 × 1 = 120</span>.",
+          "Dentro do bloco, Léo e Bia podem trocar de lugar (LB ou BL): <span class='f'>2! = 2</span>.",
+          "Total: <span class='f'>120 × 2 = 240</span> filas diferentes."
+        ],
+        tip: "Cuidado para não parar em 120: lembre-se sempre de multiplicar pela permutação interna do bloco!"
+      },
+      {
+        tag: "comb",
+        boss: "Hidra Geométrica",
+        lvl: "Nv. 38",
+        sprite: "hydra",
+        q: "O escudo lendário da Liga tem o formato de um <b>heptágono</b> (polígono de 7 lados). Quantas <b>diagonais</b> existem nesse escudo?",
+        options: ["14", "21", "28", "12"],
+        steps: [
+          "Cada segmento liga 2 dos 7 vértices sem importar a ordem: <span class='f'>C(7,2) = (7 × 6) ÷ 2 = 21</span> segmentos ao todo.",
+          "Desses 21 segmentos, <b>7 são os próprios lados</b> do heptágono (e lado não é diagonal).",
+          "Subtraindo os lados: <span class='f'>21 − 7 = 14</span> diagonais.",
+          "Conferindo pela fórmula: <span class='f'>d = n(n − 3) ÷ 2 = 7 · 4 ÷ 2 = 14</span> ✓"
+        ],
+        tip: "21 conta todos os pares de vértices (lados + diagonais); não esqueça de descontar os lados do polígono!"
+      },
+      {
+        tag: "comb",
+        boss: "Dragão Ômega",
+        lvl: "Nv. 50 · CHEFE",
+        sprite: "dragon",
+        q: "Para enfrentar o Dragão Ômega, você escolherá uma equipe de <b>3 heróis</b> dentre <b>4 curandeiros e 5 arqueiros</b>. Quantas equipes diferentes possuem <b>PELO MENOS 1 curandeiro</b>?",
+        options: ["74", "84", "64", "40"],
+        steps: [
+          "Total de equipes de 3 pessoas entre os 9 heróis (sem restrição): <span class='f'>C(9,3) = (9 × 8 × 7) ÷ 6 = 84</span>.",
+          "Equipes proibidas (nenhum curandeiro, ou seja, 3 arqueiros): <span class='f'>C(5,3) = (5 × 4 × 3) ÷ 6 = 10</span>.",
+          "Usando o complementar (Total − Nenhum): <span class='f'>84 − 10 = 74</span> equipes."
+        ],
+        tip: "Sempre que ler 'pelo menos um', o caminho mais rápido é calcular o TOTAL e subtrair os casos com NENHUM!"
+      }
+    ];
+
+    /* =====================================================
+       UTILITÁRIOS
+       ===================================================== */
+    const $ = s => document.querySelector(s);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const pad = (n, l) => String(n).padStart(l, "0");
+    const LETTERS = ["A", "B", "C", "D"];
+
+    function anim(el, kf, opts) {
+      const a = el.animate(kf, Object.assign({ fill: "forwards" }, opts));
+      return a.finished.then(() => { try { a.commitStyles(); } catch (e) { } a.cancel(); }).catch(() => { });
+    }
+
+    function shuffle(a) {
+      a = a.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function relRect(el, parent) {
+      const a = el.getBoundingClientRect(), b = parent.getBoundingClientRect();
+      return {
+        x: a.left - b.left, y: a.top - b.top,
+        w: a.width, h: a.height,
+        cx: a.left - b.left + a.width / 2,
+        cy: a.top - b.top + a.height / 2
+      };
+    }
+
+    const HEART = `<svg class="heart" viewBox="0 0 9 8" shape-rendering="crispEdges"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" fill="#111"/><path d="M1 1h2v1h1v1h1V2h1V1h2v3H7v1H6v1H5v1H4V6H3V5H2V4H1z" fill="#ff3b4e"/><rect x="2" y="2" width="1" height="1" fill="#fff"/></svg>`;
+    const BADGE_SVG = `<svg class="badge-ico" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="6,1 11,6 6,11 1,6" fill="#ffd43b" stroke="#111" stroke-width="1"/><rect x="5" y="4" width="2" height="4" fill="#fff3bf"/></svg>`;
+    const STAR = on => `<svg viewBox="0 0 24 24"><path d="M12 1.5l3.2 6.8 7.3.9-5.4 5 1.4 7.3L12 17.9l-6.5 3.6 1.4-7.3-5.4-5 7.3-.9z" fill="${on ? '#ffd43b' : '#cbd5e1'}" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+
+    /* =====================================================
+       MOTOR DE SPRITES PIXEL ART SVG (shape-rendering="crispEdges")
+       ===================================================== */
+    function buildPixelSVG(rows, pal, w = 16, h = 16) {
+      let rects = "";
+      rows.forEach((row, y) => {
+        let x = 0;
+        while (x < row.length) {
+          const c = row[x];
+          if (c === "." || !pal[c]) { x++; continue; }
+          let len = 1;
+          while (row[x + len] === c) len++;
+          rects += `<rect x="${x}" y="${y}" width="${len}" height="1" fill="${pal[c]}"/>`;
+          x += len;
+        }
+      });
+      return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+    }
+
+    const SPRITES = {
+      // Mascote Aliado "KUBI" (pequeno dragão mágico azul/dourado)
+      kubi: buildPixelSVG([
+        "....KK....KK....",
+        "...KYYK..KYYK...",
+        "..KBBBBKKBBBBK..",
+        "..KBBBBBBBBBBK..",
+        ".KBBBWWBBWWBBBK.",
+        ".KBBBWKBBWKBBBK.",
+        ".KBBBBBBBBBBBBK.",
+        "..KBBYYYYYYBBK..",
+        ".KKBBYYYYYYBBKK.",
+        "KCCKBBBBBBBBKCCK",
+        "KCCKBBYYYYBBKCCK",
+        ".KK.KBBBBBBK.KK.",
+        "....KBBBBBBK....",
+        "...KBBK..KBBK...",
+        "...KKK....KKK...",
+        "................"
+      ], { K: "#111", B: "#38bdf8", C: "#0284c7", Y: "#ffd43b", W: "#fff" }),
+
+      // Treinador RPG
+      trainer: buildPixelSVG([
+        "....KKKKKK......",
+        "...KRRRRRRK.....",
+        "..KRRRRRRRRK....",
+        "..KRRWWWWKKK....",
+        "..KSSSSSSSSK....",
+        "..KSKSSSSKSK....",
+        "..KSSSSSSSSK....",
+        "...KKSSSSKK.....",
+        "..KBBBBBBBBK....",
+        ".KSBYYBBYYBSK...",
+        ".KKBBBBBBBBKK...",
+        "..KJJJJJJJJK....",
+        "..KJJJKKJJJK....",
+        "..KRRK..KRRK....",
+        "..KKK....KKK....",
+        "................"
+      ], { K: "#111", R: "#ef4444", W: "#fff", S: "#f5c18c", B: "#2563eb", Y: "#ffd43b", J: "#1e293b" }),
+
+      // 1. Slime Triplo
+      slime: buildPixelSVG([
+        "......KKKK......",
+        "....KKGGGGKK....",
+        "...KGGLLGGGGK...",
+        "...KGGGGGGGGK...",
+        "..KKGGKGGKGGKK..",
+        ".KGGKGGGGGGKGGK.",
+        "KGGGGGGGGGGGGGGK",
+        "KGGLGGKGGKGGGLGK",
+        "KGGGGGGGGGGGGGGK",
+        "KGGKGGKGGKGGKGGK",
+        "KGGGGGGGGGGGGGGK",
+        "KDDDDDDDDDDDDDDK",
+        ".KKKKKKKKKKKKKK.",
+        "................",
+        "................",
+        "................"
+      ], { K: "#111", G: "#4ade80", L: "#bbf7d0", D: "#16a34a" }),
+
+      // 2. Golem do Cofre
+      golem: buildPixelSVG([
+        "....KKKKKKKK....",
+        "...KGGGGGGGGK...",
+        "..KGGYYYYYYGGK..",
+        "..KGGYRGGYRGGK..",
+        "..KGGGGGGGGGGK..",
+        ".KKGGDDDDDDGGKK.",
+        "KGGKGGGGGGGGKGGK",
+        "KGGKGYYYYYYGKGGK",
+        "KGGKGGYKKYGGKGGK",
+        "KDDKGGGGGGGGKDDK",
+        ".KK.KGGGGGGK.KK.",
+        "....KGGKKGGK....",
+        "...KDDK..KDDK...",
+        "...KKK....KKK...",
+        "................",
+        "................"
+      ], { K: "#111", G: "#94a3b8", D: "#475569", Y: "#ffd43b", R: "#ef4444" }),
+
+      // 3. Coruja Rúnica
+      owl: buildPixelSVG([
+        "..KK........KK..",
+        ".KPPKK....KKPPK.",
+        "..KPPPKKKKPPPK..",
+        "..KPPPPPPPPPPK..",
+        ".KPPWWPPPPWWPPK.",
+        ".KPPWKPPPPWKPPK.",
+        ".KPPPPYYYYPPPPK.",
+        ".KPPCCCCCCCCPPK.",
+        "KPPKCCCCCCCCKPPK",
+        "KPPKCCYYYYCCKPPK",
+        ".KK.KCCCCCCK.KK.",
+        "....KPPPPPPK....",
+        "....KYYKKYYK....",
+        "....KKK..KKK....",
+        "................",
+        "................"
+      ], { K: "#111", P: "#7c3aed", C: "#c4b5fd", W: "#fff", Y: "#ffd43b" }),
+
+      // 4. Fênix Espelhada
+      phoenix: buildPixelSVG([
+        "......KYYK......",
+        ".....KYYYYK.....",
+        "K...KRRRRRRK...K",
+        "KK.KRRWKRWKRK.KK",
+        "KORKRRRRRRRRKROK",
+        "KOOKRRYYYYRRKOOK",
+        "KYYKRRRRRRRRKYYK",
+        ".KK.KRRYYRRK.KK.",
+        "....KRRRRRRK....",
+        "...KOOYYYYOOK...",
+        "..KYYKRRRRKYYK..",
+        "..KK..KYYK..KK..",
+        "......KYYK......",
+        ".....KOOOOK.....",
+        "......KKKK......",
+        "................"
+      ], { K: "#111", R: "#ef4444", O: "#f97316", Y: "#ffd43b", W: "#fff" }),
+
+      // 5. Raijin Veloz
+      raijin: buildPixelSVG([
+        "..KYYK....KYYK..",
+        "...KYYKKKKYYK...",
+        "..KBBBBBBBBBBK..",
+        ".KBBYYBBBBYYBBK.",
+        ".KBBYKBBBBYKBBK.",
+        ".KBBBBBBBBBBBBK.",
+        "KYYKBBBBBBBBKYYK",
+        ".KKKBBYYYYBBKKK.",
+        "..KBBBBBBBBBBK..",
+        "..KBBYYYYYYBBK..",
+        "...KBBBBBBBBK...",
+        "...KBBK..KBBK...",
+        "..KYYK....KYYK..",
+        "..KKK......KKK..",
+        "................",
+        "................"
+      ], { K: "#111", B: "#1d4ed8", Y: "#fde047" }),
+
+      // 6. Mago Arcano
+      mage: buildPixelSVG([
+        "......KKKK......",
+        ".....KPPPPK.....",
+        "....KPPYYPPK....",
+        "...KPPPPPPPPK...",
+        ".KKKKKKKKKKKKKK.",
+        "...KDDDDDDDDK...",
+        "...KDYYDDYYDK...",
+        "...KDDDDDDDDK...",
+        "..KPPPPPPPPPPK..",
+        ".KPPKPPYYPPKPPK.",
+        ".KCCKPPPPPPKPPK.",
+        ".KCCKPPPPPPK.KK.",
+        "..KK.KPPPPK.....",
+        ".....KDDDDK.....",
+        ".....KKKKKK.....",
+        "................"
+      ], { K: "#111", P: "#4f46e5", D: "#0f172a", Y: "#fde047", C: "#38bdf8" }),
+
+      // 7. Salamandra Ígnea
+      salamander: buildPixelSVG([
+        "....KKKKKKKK....",
+        "...KRRRRRRRRK...",
+        "..KRRWWRRWWRRK..",
+        "..KRRWKRRWKRRK..",
+        "..KRRRRRRRRRRK..",
+        ".KRRROOOOOORRRK.",
+        "KYYKROOOOOORKRRK",
+        "KYYKRRRRRRRRKRRK",
+        ".KK.KROOOORK.KK.",
+        "....KRRRRRRK....",
+        "...KRRK..KRRK...",
+        "...KOO....OOK...",
+        "...KKK....KKK...",
+        "................",
+        "................",
+        "................"
+      ], { K: "#111", R: "#dc2626", O: "#fb923c", Y: "#fde047", W: "#fff" }),
+
+      // 8. Espectro Gêmeo
+      specter: buildPixelSVG([
+        "..KKKK....KKKK..",
+        ".KCCCCK..KCCCCK.",
+        "KCCWWCCKKCCWWCCK",
+        "KCCWKCCKKCCWKCCK",
+        "KCCCCCCKKCCCCCCK",
+        "KCCPPCCKKCCPPCCK",
+        "KCCCCCCCCCCCCCCK",
+        "KCCPPCCCCCCPPCCK",
+        ".KCCCCCCCCCCCCK.",
+        ".KCCKCCKKCCKCCK.",
+        "..KK.KK..KK.KK..",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ], { K: "#111", C: "#a855f7", P: "#38bdf8", W: "#fff" }),
+
+      // 9. Hidra Geométrica
+      hydra: buildPixelSVG([
+        ".KKK..KKKK..KKK.",
+        "KGGGK.KGGK.KGGGK",
+        "KGYGK.KGYK.KGYGK",
+        ".KGGKKGGGGKKGGK.",
+        "..KGGGGGGGGGGK..",
+        "..KGGDDDDDDGGK..",
+        ".KGGGGGGGGGGGGK.",
+        ".KGGDDGGGGDDGGK.",
+        "..KGGGGGGGGGGK..",
+        "..KGGKGGGGKGGK..",
+        "..KKK.KGGK.KKK..",
+        "......KKKK......",
+        "................",
+        "................",
+        "................",
+        "................"
+      ], { K: "#111", G: "#10b981", D: "#047857", Y: "#fde047" }),
+
+      // 10. Dragão Ômega (CHEFE FINAL)
+      dragon: buildPixelSVG([
+        "KYYK..KKKK..KYYK",
+        ".KYYKKRRRRKKYYK.",
+        "KKRRRRRRRRRRRRKK",
+        "KRRKRRYYRRYYKRRK",
+        "KRRKRRRKRRKKKRRK",
+        "KDDKRRRRRRRRKDDK",
+        "KDDKRRYYYYRRKDDK",
+        ".KKKRRRRRRRRKKK.",
+        "..KRRRYYYYRRRK..",
+        "..KRRRRRRRRRRK..",
+        ".KRRKRRYYRRKRRK.",
+        ".KK..KRRRRK..KK.",
+        "....KRRKKRRK....",
+        "...KYYK..KYYK...",
+        "...KKK....KKK...",
+        "................"
+      ], { K: "#111", R: "#991b1b", D: "#450a0a", Y: "#ffd43b" })
+    };
+
+    /* =====================================================
+       ÁUDIO 100% PROCEDURAL (WEB AUDIO API)
+       ===================================================== */
+    let AC = null, sfxBus, musicBus, noiseBuf, musicTimer = null;
+    let musicOn = true, sfxOn = true;
+    const MUSIC_VOL = 0.13, SFX_VOL = 0.55;
+
+    function initAudio() {
+      if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+      try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      const master = AC.createGain(); master.gain.value = .8; master.connect(AC.destination);
+      sfxBus = AC.createGain(); sfxBus.gain.value = sfxOn ? SFX_VOL : 0; sfxBus.connect(master);
+      const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400; lp.connect(master);
+      musicBus = AC.createGain(); musicBus.gain.value = musicOn ? MUSIC_VOL : 0; musicBus.connect(lp);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+
+    function tone(f, d, o = {}) {
+      if (!AC) return;
+      const st = o.at != null ? o.at : AC.currentTime + (o.t || 0);
+      const v = o.v != null ? o.v : .24;
+      const osc = AC.createOscillator(), g = AC.createGain();
+      osc.type = o.type || "square";
+      osc.frequency.setValueAtTime(f, st);
+      if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, st + d);
+      g.gain.setValueAtTime(.0001, st);
+      g.gain.exponentialRampToValueAtTime(v, st + .008);
+      g.gain.setValueAtTime(v, st + Math.max(.012, d * .55));
+      g.gain.exponentialRampToValueAtTime(.0001, st + d);
+      osc.connect(g); g.connect(o.dest || sfxBus);
+      osc.start(st); osc.stop(st + d + .03);
+    }
+
+    function noise(d, o = {}) {
+      if (!AC) return;
+      const st = o.at != null ? o.at : AC.currentTime + (o.t || 0);
+      const src = AC.createBufferSource(); src.buffer = noiseBuf;
+      const hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = o.hp || 1000;
+      const g = AC.createGain();
+      g.gain.setValueAtTime(o.v || .2, st);
+      g.gain.exponentialRampToValueAtTime(.0001, st + d);
+      src.connect(hp); hp.connect(g); g.connect(o.dest || sfxBus);
+      src.start(st); src.stop(st + d + .02);
+    }
+
+    const NOTE = n => {
+      const m = n.match(/^([A-G])(#?)(\d)$/);
+      const idx = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] ? 1 : 0);
+      return 440 * Math.pow(2, ((+m[3] + 1) * 12 + idx - 69) / 12);
+    };
+
+    const SFX = {
+      click() { tone(880, .05, { v: .14 }); },
+      start() { ["E5", "G5", "B5", "E6", "B5", "E6"].forEach((n, i) => tone(NOTE(n), i === 5 ? .38 : .09, { t: i * .085, v: .18 })); },
+      attack() { tone(420, .22, { f2: 1280, v: .22 }); noise(.12, { v: .18, hp: 1800 }); },
+      superHit() {
+        noise(.22, { v: .28, hp: 600 });
+        [523, 659, 784, 1047].forEach((f, i) => tone(f, .12, { t: .08 + i * .06, v: .18 }));
+        tone(1047, .4, { t: .35, type: "triangle", v: .34 });
+      },
+      faint() { tone(620, .55, { f2: 120, v: .2, type: "sawtooth" }); },
+      damage() {
+        noise(.2, { v: .3, hp: 350 });
+        tone(340, .14, { v: .22 });
+        tone(240, .16, { t: .14, v: .22 });
+        tone(160, .42, { t: .28, f2: 85, v: .24, type: "sawtooth" });
+      },
+      tick(n) { tone(n <= 3 ? 1568 : 1175, .07, { v: .15 }); },
+      timeup() { tone(880, .14, { v: .2 }); tone(660, .14, { t: .14, v: .2 }); tone(440, .48, { t: .28, f2: 190, v: .22 }); },
+      oneup() { [659, 784, 1319, 1047, 1175, 1568].forEach((f, i) => tone(f, .09, { t: i * .075, v: .16 })); },
+      hop() { tone(350, .16, { f2: 760, v: .18 }); },
+      boom() { noise(.65, { v: .24, hp: 450 }); tone(115, .32, { type: "triangle", f2: 42, v: .42 }); },
+      fanfare() {
+        const seq = [["C5", .14], ["E5", .14], ["G5", .14], ["C6", .32], ["G5", .14], ["A5", .14], ["B5", .14], ["C6", .32], ["D6", .18], ["E6", .7]];
+        let t = 0; seq.forEach(([n, d]) => { tone(NOTE(n), d * .95, { t, v: .19 }); t += d; });
+        const bass = [["C3", .55], ["G2", .55], ["F2", .55], ["C3", .9]];
+        t = 0; bass.forEach(([n, d]) => { tone(NOTE(n), d * .9, { t, type: "triangle", v: .42 }); t += d; });
+      }
+    };
+
+    // Trilha sonora chiptune original de batalha RPG
+    const SONG = {
+      bpm: 152,
+      lead: [
+        "E5", "G5", "B5", null, "A5", "G5", "F#5", "G5", "E5", null, "B4", null, "E5", "F#5", "G5", null,
+        "A5", null, "B5", "A5", "G5", "F#5", "E5", null, "D5", "F#5", "A5", null, "B5", null, null, null,
+        "E5", "G5", "B5", null, "C6", "B5", "A5", "G5", "F#5", null, "D5", null, "A5", "G5", "F#5", null,
+        "G5", "A5", "B5", null, "A5", "G5", "F#5", "D5", "E5", null, null, null, "E5", null, null, null
+      ],
+      bass: [
+        "E3", "E2", "E3", "E2", "D3", "D2", "D3", "D2", "C3", "C2", "C3", "C2", "B2", "B1", "B2", "B1",
+        "E3", "E2", "E3", "E2", "A2", "A1", "A2", "A1", "D3", "D2", "B2", "B1", "E3", "E2", "E3", "E2"
+      ]
+    };
+
+    let mStep = 0, mNext = 0;
+    function startMusic() {
+      if (!AC || musicTimer) return;
+      const sd = 60 / SONG.bpm / 2;
+      mNext = AC.currentTime + .1;
+      mStep = 0;
+      musicTimer = setInterval(() => {
+        while (mNext < AC.currentTime + .15) {
+          const n = SONG.lead[mStep];
+          if (n) tone(NOTE(n), sd * .78, { at: mNext, v: .3, dest: musicBus });
+          if (mStep % 2 === 0) tone(NOTE(SONG.bass[mStep / 2]), sd * 1.65, { at: mNext, type: "triangle", v: .62, dest: musicBus });
+          if (mStep % 2 === 1) noise(.035, { at: mNext, v: .13, hp: 5500, dest: musicBus });
+          mNext += sd;
+          mStep = (mStep + 1) % SONG.lead.length;
+        }
+      }, 25);
+    }
+    function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+
+    function refreshAudioBtns() {
+      $("#btn-music").classList.toggle("off", !musicOn);
+      $("#btn-sfx").classList.toggle("off", !sfxOn);
+      if (AC) {
+        musicBus.gain.setTargetAtTime(musicOn ? MUSIC_VOL : 0, AC.currentTime, .05);
+        sfxBus.gain.setTargetAtTime(sfxOn ? SFX_VOL : 0, AC.currentTime, .05);
+      }
+    }
+
+    /* =====================================================
+       PARTÍCULAS MÁGICAS & SPRITES INICIAIS
+       ===================================================== */
+    function populateSparks(container) {
+      let html = "";
+      for (let i = 0; i < 18; i++) {
+        const left = (Math.random() * 96 + 2).toFixed(1);
+        const dur = (5 + Math.random() * 6).toFixed(1);
+        const delay = (-Math.random() * 8).toFixed(1);
+        html += `<div class="spark" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s"></div>`;
+      }
+      container.innerHTML = html;
+    }
+    populateSparks($("#start-sparks"));
+    populateSparks($("#end-sparks"));
+
+    $("#start-kubi").innerHTML = SPRITES.kubi;
+    $("#start-trainer").innerHTML = SPRITES.trainer;
+    $("#ally-sprite").innerHTML = SPRITES.kubi;
+    $("#end-trainer").innerHTML = SPRITES.trainer;
+    $("#end-kubi").innerHTML = SPRITES.kubi;
+
+    /* =====================================================
+       ESTADO DO JOGO
+       ===================================================== */
+    const state = {
+      i: 0, score: 0, badges: 0, lives: CONFIG.startLives, streak: 0,
+      results: [], qs: [], answered: true, busy: false, paused: false,
+      deadline: 0, pauseLeft: 0, lastShown: 0, timerId: null
+    };
+
+    const screens = ["start", "map", "level", "end"];
+    function showScreen(name) { screens.forEach(s => $("#scr-" + s).classList.toggle("active", s === name)); }
+    const activeScreen = () => screens.find(s => $("#scr-" + s).classList.contains("active"));
+    const biomeFor = i => i < 3 ? "forest" : i < 6 ? "desert" : i < 9 ? "volcano" : "champion";
+
+    /* ---------- Configuração salva em localStorage ---------- */
+    try {
+      const saved = JSON.parse(localStorage.getItem("combiquest_cfg") || "null");
+      if (saved) Object.assign(CONFIG, saved);
+    } catch (e) { }
+
+    function renderStart() {
+      const colors = ["#ffd43b", "#ff6b6b", "#38bdf8", "#4ade80", "#f472b6", "#ffffff", "#fb923c"];
+      let k = 0;
+      $("#logo").innerHTML = CONFIG.gameName.trim().split(/\s+/).map(w =>
+        `<span class="w">${[...w].map(ch => {
+          const c = colors[k % colors.length];
+          const d = (k++ * .08).toFixed(2);
+          return `<span class="l" style="color:${c};animation-delay:${d}s">${ch.replace(/[<>&]/g, "")}</span>`;
+        }).join("")}</span>`
+      ).join(" ");
+      $("#gc-title").textContent = CONFIG.groupName;
+      const ul = $("#gc-members"); ul.innerHTML = "";
+      CONFIG.members.filter(Boolean).forEach(m => {
+        const li = document.createElement("li"); li.textContent = m; ul.appendChild(li);
+      });
+      document.title = CONFIG.gameName + " — Liga da Contagem";
+    }
+    renderStart();
+
+    /* ---------- Transição Íris + Cartão de Oponente ---------- */
+    const iris = $("#iris");
+    async function irisClose() {
+      iris.style.pointerEvents = "auto";
+      await anim(iris, [{ clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(85% at 50% 50%)" }], { duration: 480, easing: "ease-in" });
+    }
+    async function irisOpen() {
+      await anim(iris, [{ clipPath: "circle(85% at 50% 50%)" }, { clipPath: "circle(0% at 50% 50%)" }], { duration: 480, easing: "ease-out" });
+      iris.style.pointerEvents = "none";
+    }
+    async function battleCard(i) {
+      const q = QUESTIONS[i], tag = TAGS[q.tag], card = $("#iris-card");
+      card.innerHTML = `
+        <div class="big">${i === 9 ? "COLISEU DA LIGA · " : ""}BATALHA ${i + 1}/10</div>
+        <div class="vs-row">
+          <div class="vs-sprite sprite">${SPRITES.kubi}</div>
+          <span style="font-size:clamp(18px,3vw,42px);color:#ef4444">VS</span>
+          <div class="vs-sprite sprite">${SPRITES[q.sprite]}</div>
+        </div>
+        <div class="boss-name">${q.boss.toUpperCase()} (${q.lvl}) &nbsp;•&nbsp; ${HEART}×${state.lives}</div>
+        <div class="topic">${tag.name}</div>`;
+      card.classList.add("show");
+      await sleep(1450);
+      card.classList.remove("show");
+      await sleep(220);
+    }
+
+    /* ---------- Mapa da Região de Kantoria ---------- */
+    const NODEPOS = Array.from({ length: 10 }, (_, i) => ({
+      x: 6 + i * 88 / 9,
+      y: 52 - Math.sin(i * .95 + .35) * 30
+    }));
+    const CROWN_ICON = `<svg viewBox="0 0 20 14" shape-rendering="crispEdges"><polygon points="2,12 2,4 6,8 10,2 14,8 18,4 18,12" fill="#ffd43b" stroke="#111" stroke-width="1.2"/><rect x="4" y="10" width="12" height="2" fill="#ef4444"/></svg>`;
+
+    (function buildMap() {
+      const area = $("#map-area");
+      const pts = NODEPOS.map(p => `${p.x},${p.y}`).join(" ");
+      $("#path-shadow").setAttribute("points", pts);
+      $("#path-bg").setAttribute("points", pts);
+      NODEPOS.forEach((p, i) => {
+        const n = document.createElement("div");
+        n.className = "node" + (i === 9 ? " coliseum" : "");
+        n.id = "node-" + i;
+        n.style.left = p.x + "%";
+        n.style.top = p.y + "%";
+        n.innerHTML = (i === 9 ? CROWN_ICON : "") + `<span>B${i + 1}</span>`;
+        area.appendChild(n);
+      });
+      const h = document.createElement("div");
+      h.className = "sprite map-hero idle-bob";
+      h.id = "map-hero";
+      h.innerHTML = SPRITES.trainer;
+      area.appendChild(h);
+    })();
+
+    function heroMapPos(i) {
+      const area = $("#map-area"), n = $("#node-" + i), hero = $("#map-hero");
+      const r = relRect(n, area);
+      return { x: r.cx - hero.offsetWidth / 2, y: r.y - hero.offsetHeight + r.h * .25 };
+    }
+
+    function renderMap(heroAt, nextIdx) {
+      NODEPOS.forEach((p, i) => {
+        const n = $("#node-" + i), r = state.results[i];
+        n.classList.remove("ok", "bad", "cur");
+        const old = n.querySelector(".mark"); if (old) old.remove();
+        if (r) {
+          n.classList.add(r.ok ? "ok" : "bad");
+          const m = document.createElement("span");
+          m.className = "mark";
+          m.textContent = r.ok ? "✔" : "✖";
+          m.style.color = r.ok ? "#15803d" : "#dc2626";
+          n.appendChild(m);
+        } else if (i === nextIdx) {
+          n.classList.add("cur");
+        }
+      });
+      $("#path-done").setAttribute("points", state.results.length ? NODEPOS.slice(0, state.results.length).map(p => `${p.x},${p.y}`).join(" ") : "");
+      $("#map-stats").innerHTML = `<span>PONTOS ${pad(state.score, 6)}</span><span>${BADGE_SVG} ×${pad(state.badges, 2)}</span><span>${HEART} ×${state.lives}</span>`;
+      const nx = nextIdx >= 0 ? nextIdx : heroAt + 1;
+      $("#map-foot").textContent = nx < 10
+        ? `PRÓXIMA ARENA: B${nx + 1} · ${QUESTIONS[nx].boss.toUpperCase()}${nx === 9 ? " (COLISEU DA LIGA)" : ""}`
+        : "";
+      const hero = $("#map-hero"), pos = heroMapPos(heroAt);
+      hero.style.transform = `translate(${pos.x}px,${pos.y}px) scale(1)`;
+      hero.style.opacity = 1;
+    }
+
+    async function mapHop(from, to) {
+      const hero = $("#map-hero"), a = heroMapPos(from), b = heroMapPos(to);
+      const peak = 65 + Math.abs(b.y - a.y) * .45;
+      const kf = [];
+      for (let k = 0; k <= 14; k++) {
+        const t = k / 14;
+        kf.push({ transform: `translate(${a.x + (b.x - a.x) * t}px,${a.y + (b.y - a.y) * t - peak * 4 * t * (1 - t)}px) scale(1)` });
+      }
+      SFX.hop();
+      await anim(hero, kf, { duration: 700, easing: "linear" });
+      $("#node-" + to).classList.add("cur");
+    }
+
+    async function mapEnter(i) {
+      const hero = $("#map-hero"), p = heroMapPos(i);
+      SFX.attack();
+      await anim(hero, [
+        { transform: `translate(${p.x}px,${p.y}px) scale(1)`, opacity: 1 },
+        { transform: `translate(${p.x}px,${p.y - 18}px) scale(1.25)`, opacity: 0 }
+      ], { duration: 480, easing: "ease-in" });
+    }
+
+    /* ---------- HUD & Carregamento da Batalha ---------- */
+    function updateHUD() {
+      $("#h-group").textContent = CONFIG.groupName;
+      $("#h-score").textContent = pad(state.score, 6);
+      $("#h-badges").innerHTML = `${BADGE_SVG}×${pad(state.badges, 2)}`;
+      $("#h-lives").innerHTML = `${HEART}×${state.lives}`;
+      $("#h-stage").textContent = `${state.i + 1}/10`;
+      $("#ally-lvl").textContent = `Nv. ${10 + state.badges * 4}`;
+      $("#ally-xp").style.width = `${Math.min(100, 10 + state.badges * 9)}%`;
+      const hpPct = Math.max(10, Math.min(100, (state.lives / CONFIG.startLives) * 100));
+      const ahp = $("#ally-hp");
+      ahp.style.width = hpPct + "%";
+      ahp.style.background = hpPct > 50 ? "#22c55e" : hpPct > 25 ? "#f59e0b" : "#ef4444";
+    }
+
+    function loadLevel(i) {
+      state.i = i; state.answered = false;
+      const q = state.qs[i], tag = TAGS[q.tag];
+      $("#level-world").className = "rpg-bg " + biomeFor(i);
+      updateHUD();
+
+      // Inimigo da fase
+      $("#enemy-name").textContent = q.boss.toUpperCase();
+      $("#enemy-lvl").textContent = q.lvl;
+      const ehp = $("#enemy-hp");
+      ehp.style.width = "100%"; ehp.style.background = "#22c55e";
+      const es = $("#enemy-sprite");
+      es.getAnimations().forEach(a => a.cancel());
+      es.style.transform = ""; es.style.opacity = 1;
+      es.classList.remove("hurt-blink"); es.classList.add("idle-bob");
+      es.innerHTML = SPRITES[q.sprite];
+
+      const as = $("#ally-sprite");
+      as.getAnimations().forEach(a => a.cancel());
+      as.style.transform = ""; as.style.opacity = 1;
+      as.classList.remove("hurt-blink"); as.classList.add("idle-bob");
+
+      // Pergunta e alternativas
+      $("#qtag").textContent = tag.name;
+      $("#qtag").style.setProperty("--tagc", tag.color);
+      $("#qnum").textContent = `BATALHA ${i + 1}/10`;
+      $("#qtext").innerHTML = q.q;
+
+      const box = $("#opts"); box.innerHTML = ""; box.classList.remove("locked");
+      q.opts.forEach((o, k) => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.innerHTML = `<span class="key">${LETTERS[k]}</span><span>${o.t}</span>`;
+        b.addEventListener("click", () => answer(k));
+        box.appendChild(b);
+      });
+
+      $("#h-time").textContent = CONFIG.timePerQuestion;
+      $("#h-tbar").style.width = "100%";
+      $("#h-timer").classList.remove("warn");
+    }
+
+    /* ---------- Cronômetro ---------- */
+    function startTimer() {
+      stopTimer();
+      state.deadline = performance.now() + CONFIG.timePerQuestion * 1000;
+      state.lastShown = CONFIG.timePerQuestion;
+      state.paused = false;
+      state.timerId = setInterval(() => {
+        if (state.paused || state.answered) return;
+        const left = (state.deadline - performance.now()) / 1000;
+        const shown = Math.max(0, Math.ceil(left));
+        $("#h-tbar").style.width = Math.max(0, (left / CONFIG.timePerQuestion) * 100) + "%";
+        if (shown !== state.lastShown) {
+          state.lastShown = shown;
+          $("#h-time").textContent = shown;
+          if (shown <= 10) {
+            $("#h-timer").classList.add("warn");
+            if (shown > 0) SFX.tick(shown);
+          }
+        }
+        if (left <= 0) { stopTimer(); answer(null); }
+      }, 100);
+    }
+    function stopTimer() { clearInterval(state.timerId); state.timerId = null; }
+    function secondsLeft() { return Math.max(0, Math.ceil((state.deadline - performance.now()) / 1000)); }
+
+    /* ---------- Pausa ---------- */
+    function togglePause(force) {
+      if (activeScreen() !== "level" || state.answered) return;
+      const willPause = force != null ? force : !state.paused;
+      if (willPause === state.paused) return;
+      if (willPause) {
+        state.pauseLeft = state.deadline - performance.now();
+        state.paused = true;
+        $("#pause").classList.add("show");
+      } else {
+        state.deadline = performance.now() + state.pauseLeft;
+        state.paused = false;
+        $("#pause").classList.remove("show");
+      }
+    }
+
+    /* ---------- Efeitos de Combate ---------- */
+    function floatText(txt, x, y, parent, color = "#ffd43b") {
+      const d = document.createElement("div");
+      d.className = "float-txt";
+      d.textContent = txt;
+      d.style.left = x + "px";
+      d.style.top = y + "px";
+      d.style.color = color;
+      parent.appendChild(d);
+      d.animate([
+        { transform: "translate(-50%, 0)", opacity: 1 },
+        { transform: "translate(-50%, -75px)", opacity: 0 }
+      ], { duration: 1350, easing: "ease-out" }).finished.then(() => d.remove());
+    }
+
+    async function fireProjectile(fromEl, toEl, color, glow) {
+      const stage = $("#battle-stage");
+      const a = relRect(fromEl, stage), b = relRect(toEl, stage);
+      const p = document.createElement("div");
+      p.className = "projectile";
+      p.style.background = color;
+      p.style.boxShadow = `0 0 18px ${glow}, 0 0 32px ${glow}`;
+      p.style.left = a.cx + "px";
+      p.style.top = a.cy + "px";
+      stage.appendChild(p);
+      SFX.attack();
+      await anim(p, [
+        { transform: "translate(-50%,-50%) scale(.7)" },
+        { transform: `translate(${b.cx - a.cx}px, ${b.cy - a.cy}px) scale(1.4)` }
+      ], { duration: 360, easing: "ease-in" });
+      p.remove();
+    }
+
+    /* ---------- Responder / Turno de Batalha ---------- */
+    async function answer(k) {
+      if (state.answered || state.busy || state.paused || activeScreen() !== "level") return;
+      state.answered = true;
+      const remaining = k === null ? 0 : secondsLeft();
+      stopTimer();
+
+      const q = state.qs[state.i];
+      const correctIdx = q.opts.findIndex(o => o.correct);
+      const ok = k !== null && q.opts[k].correct;
+      const btns = [...document.querySelectorAll("#opts .opt")];
+      $("#opts").classList.add("locked");
+      btns.forEach((b, j) => {
+        if (j === correctIdx) b.classList.add("correct");
+        else if (j === k) b.classList.add("wrong");
+        else b.classList.add("dim");
+      });
+
+      const stage = $("#battle-stage"), ally = $("#ally-sprite"), enemy = $("#enemy-sprite");
+      let points = 0, oneUp = false;
+
+      if (ok) {
+        points = 1000 + remaining * 10;
+        state.score += points;
+        state.badges++;
+        state.streak++;
+        if (state.streak % 3 === 0 && state.lives < 9) { state.lives++; oneUp = true; }
+
+        // Kubi avança e dispara feixe mágico
+        ally.classList.remove("idle-bob");
+        await anim(ally, [{ transform: "translateX(0)" }, { transform: "translateX(28px)" }, { transform: "translateX(0)" }], { duration: 260 });
+        await fireProjectile(ally, enemy, "#38bdf8", "#ffd43b");
+
+        // Impacto super efetivo no chefe
+        SFX.superHit();
+        anim(stage, [{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "translateX(0)" }], { duration: 280 });
+        enemy.classList.remove("idle-bob");
+        enemy.classList.add("hurt-blink");
+        const ehp = $("#enemy-hp");
+        ehp.style.background = "#ef4444";
+        ehp.style.width = "0%";
+
+        const er = relRect(enemy, stage);
+        floatText(`SUPER EFETIVO! +${points}`, er.cx, er.y, stage, "#ffd43b");
+        updateHUD();
+
+        await sleep(520);
+        SFX.faint();
+        await anim(enemy, [{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(42px) scale(.7)", opacity: 0 }], { duration: 480, easing: "ease-in" });
+
+        if (oneUp) {
+          SFX.oneup();
+          const ar = relRect(ally, stage);
+          floatText("+1 ♥ POÇÃO (1UP!)", ar.cx, ar.y - 10, stage, "#4ade80");
+          await sleep(750);
+        }
+        ally.classList.add("idle-bob");
+      } else {
+        state.streak = 0;
+        state.lives = Math.max(0, state.lives - 1);
+        if (k === null) SFX.timeup(); else SFX.damage();
+
+        // Inimigo contra-ataca
+        enemy.classList.remove("idle-bob");
+        await anim(enemy, [{ transform: "translateX(0)" }, { transform: "translateX(-28px)" }, { transform: "translateX(0)" }], { duration: 260 });
+        await fireProjectile(enemy, ally, "#ef4444", "#a855f7");
+
+        anim($("#flash"), [{ opacity: 0 }, { opacity: .45 }, { opacity: 0 }], { duration: 480 });
+        ally.classList.remove("idle-bob");
+        ally.classList.add("hurt-blink");
+        await anim(ally, [{ transform: "translateX(0)" }, { transform: "translateX(-22px)" }, { transform: "translateX(0)" }], { duration: 420 });
+
+        const ar = relRect(ally, stage);
+        floatText("-1 ♥", ar.cx, ar.y, stage, "#ff4757");
+        updateHUD();
+        anim($("#h-lives"), [{ transform: "scale(1)" }, { transform: "scale(1.45)", color: "#ff4757" }, { transform: "scale(1)" }], { duration: 450 });
+        await sleep(650);
+        ally.classList.remove("hurt-blink"); ally.classList.add("idle-bob");
+        enemy.classList.add("idle-bob");
+      }
+
+      state.results[state.i] = { ok, timeout: k === null, choice: k, points };
+      showResolution(ok, k, correctIdx, points, oneUp);
+    }
+
+    function showResolution(ok, k, correctIdx, points, oneUp) {
+      const q = state.qs[state.i];
+      const head = $("#m-head");
+      head.className = "mhead" + (ok ? "" : (k === null ? " time" : " bad"));
+      head.innerHTML = (ok ? "VITÓRIA! SUPER EFETIVO! ★" : (k === null ? "TEMPO ESGOTADO!" : "GOLPE ERRADO!")) + `<small>BATALHA ${state.i + 1}/10</small>`;
+
+      const corr = `(${LETTERS[correctIdx]}) ${q.opts[correctIdx].t}`;
+      let html = ok
+        ? `<div class="ansline ok">✔ Resposta: ${corr} &nbsp;•&nbsp; +${points} pontos &nbsp;•&nbsp; +1 Insígnia${oneUp ? " &nbsp;•&nbsp; +1 ♥ POÇÃO DE VIDA!" : ""}</div>`
+        : `<div class="ansline bad">Resposta correta: ${corr}${k !== null ? `<span class="you">Você atacou com (${LETTERS[k]}) ${q.opts[k].t}</span>` : `<span class="you">O tempo do turno acabou!</span>`}</div>`;
+
+      html += `<h3>ANÁLISE TÁTICA — RESOLUÇÃO PASSO A PASSO</h3><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+      if (q.tip) html += `<div class="tip">💡 <b>Dica de Mestre:</b> ${q.tip}</div>`;
+
+      $("#m-body").innerHTML = html;
+      $("#m-body").scrollTop = 0;
+      $("#btn-next").textContent = state.i === 9 ? "ENTRAR NO HALL DA FAMA ▶" : "PRÓXIMA BATALHA ▶";
+      $("#modal").classList.add("show");
+    }
+
+    /* ---------- Avançar para Próxima Batalha ---------- */
+    async function nextPhase() {
+      if (state.busy) return;
+      state.busy = true;
+      SFX.click();
+      $("#modal").classList.remove("show");
+      await irisClose();
+
+      const from = state.i;
+      if (from === 9) {
+        showScreen("end");
+        resetEnd();
+        await sleep(80);
+        await irisOpen();
+        state.busy = false;
+        endSequence();
+        return;
+      }
+
+      const to = from + 1;
+      showScreen("map");
+      await new Promise(r => requestAnimationFrame(r));
+      renderMap(from, -1);
+      await irisOpen();
+      await sleep(320);
+      await mapHop(from, to);
+      renderMap(to, to);
+      await sleep(620);
+      await mapEnter(to);
+      await irisClose();
+
+      loadLevel(to);
+      showScreen("level");
+      await battleCard(to);
+      await irisOpen();
+      state.busy = false;
+      startTimer();
+    }
+
+    /* ---------- Iniciar Jornada ---------- */
+    async function startGame() {
+      if (state.busy) return;
+      state.busy = true;
+      initAudio(); SFX.start(); startMusic();
+
+      Object.assign(state, {
+        i: 0, score: 0, badges: 0, lives: CONFIG.startLives, streak: 0,
+        results: [], answered: true, paused: false
+      });
+      state.qs = QUESTIONS.map(q => Object.assign({}, q, {
+        opts: shuffle(q.options.map((t, k) => ({ t, correct: k === 0 })))
+      }));
+      $("#results").classList.remove("show");
+
+      await irisClose();
+      showScreen("map");
+      await new Promise(r => requestAnimationFrame(r));
+      renderMap(0, 0);
+      await irisOpen();
+      await sleep(1100);
+      await mapEnter(0);
+      await irisClose();
+
+      loadLevel(0);
+      showScreen("level");
+      await battleCard(0);
+      await irisOpen();
+      state.busy = false;
+      startTimer();
+    }
+
+    /* ---------- Hall da Fama (Final) ---------- */
+    function resetEnd() {
+      $("#end-trainer").style.transform = "";
+      $("#end-kubi").style.transform = "";
+      $("#results").classList.remove("show");
+    }
+
+    async function endSequence() {
+      state.busy = true;
+      stopMusic();
+      const t = $("#end-trainer"), k = $("#end-kubi");
+      await sleep(250);
+      anim(t, [{ transform: "translateX(0)" }, { transform: "translateX(26vw)" }], { duration: 1100, easing: "ease-out" });
+      await anim(k, [{ transform: "translateX(0)" }, { transform: "translateX(-26vw)" }], { duration: 1100, easing: "ease-out" });
+      SFX.fanfare();
+      fireworks();
+      await sleep(1600);
+      showResults();
+      state.busy = false;
+    }
+
+    function fireworks() {
+      const shots = [[.22, .3], [.76, .26], [.5, .18], [.85, .36], [.16, .22]];
+      shots.forEach(([x, y], i) => setTimeout(() => {
+        SFX.boom();
+        if (typeof confetti === "function") {
+          confetti({
+            particleCount: 85, spread: 360, startVelocity: 30, ticks: 105,
+            origin: { x, y },
+            colors: ["#ffd43b", "#ef4444", "#4ade80", "#38bdf8", "#a855f7", "#ffffff"]
+          });
+        } else {
+          cssBurst(x * innerWidth, y * innerHeight);
+        }
+      }, i * 380));
+    }
+
+    function cssBurst(x, y) {
+      const cols = ["#ffd43b", "#ef4444", "#4ade80", "#38bdf8", "#a855f7", "#fff"];
+      for (let k = 0; k < 24; k++) {
+        const d = document.createElement("div");
+        d.className = "burst"; d.style.left = x + "px"; d.style.top = y + "px";
+        d.style.background = cols[k % cols.length];
+        document.body.appendChild(d);
+        const a = k / 24 * Math.PI * 2, r = 75 + Math.random() * 85;
+        d.animate([
+          { transform: "translate(0,0)", opacity: 1 },
+          { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 35}px)`, opacity: 0 }
+        ], { duration: 1050, easing: "cubic-bezier(.1,.8,.3,1)" }).finished.then(() => d.remove());
+      }
+    }
+
+    function rankFor(c) {
+      if (c === 10) return { name: "CAMPEÃO DA LIGA COMBINATÓRIA", stars: 3, msg: "Lendário! Vocês dominaram PFC, Permutações, Arranjos e Combinações com perfeição!" };
+      if (c >= 8) return { name: "MESTRE DE GINÁSIO", stars: 3, msg: "Desempenho incrível! Só faltou um detalhe para o título invicto." };
+      if (c >= 6) return { name: "DESAFIANTE DA LIGA", stars: 2, msg: "Muito bem! Revisem as análises táticas das batalhas que escaparam." };
+      if (c >= 4) return { name: "TREINADOR PROMISSOR", stars: 1, msg: "Bom começo! Lembre-se da regra de ouro: a ordem importa?" };
+      return { name: "NOVATO DE KANTORIA", stars: 0, msg: "Toda grande jornada começa na primeira batalha. Bora treinar e tentar de novo!" };
+    }
+
+    function showResults() {
+      const c = state.badges, r = rankFor(c);
+      const review = state.results.map((x, i) => `<span class="${x && x.ok ? "ok" : "bad"}">B${i + 1} ${x && x.ok ? "✔" : "✖"}</span>`).join("");
+      $("#results").innerHTML = `
+        <div class="rcard">
+          <div class="rhead">HALL DA FAMA · LIGA CONCLUÍDA!</div>
+          <div class="rbody">
+            <div class="stars-row">${STAR(r.stars >= 1)}${STAR(r.stars >= 2)}${STAR(r.stars >= 3)}</div>
+            <div class="rank">${r.name}</div>
+            <div class="rank-msg">${r.msg}</div>
+            <div class="stats">
+              <div class="stat"><div class="lab">PONTOS</div><div class="val">${pad(state.score, 6)}</div></div>
+              <div class="stat"><div class="lab">INSÍGNIAS</div><div class="val">${BADGE_SVG} ${c}/10</div></div>
+              <div class="stat"><div class="lab">VIDAS</div><div class="val">${HEART} ${state.lives}</div></div>
+              <div class="stat"><div class="lab">APROVEITAMENTO</div><div class="val">${c * 10}%</div></div>
+            </div>
+            <div class="review">${review}</div>
+            <div class="rgroup"></div>
+            <div class="rbtns">
+              <button class="btn gold big pulse" id="btn-again">↻ JOGAR NOVAMENTE</button>
+              <button class="btn blue" id="btn-menu">MENU</button>
+            </div>
+          </div>
+        </div>`;
+      $("#results .rgroup").textContent = CONFIG.groupName + " · " + CONFIG.members.filter(Boolean).join(" · ");
+      $("#results").classList.add("show");
+      $("#btn-again").addEventListener("click", () => { SFX.click(); startGame(); });
+      $("#btn-menu").addEventListener("click", goMenu);
+    }
+
+    async function goMenu() {
+      if (state.busy) return;
+      state.busy = true; SFX.click();
+      await irisClose();
+      $("#results").classList.remove("show");
+      showScreen("start");
+      startMusic();
+      await irisOpen();
+      state.busy = false;
+    }
+
+    /* =====================================================
+       EVENTOS & ATALHOS DE TECLADO
+       ===================================================== */
+    $("#btn-start").addEventListener("click", startGame);
+    $("#btn-next").addEventListener("click", nextPhase);
+    $("#btn-pause").addEventListener("click", () => togglePause());
+    $("#btn-resume").addEventListener("click", () => togglePause(false));
+
+    $("#btn-music").addEventListener("click", () => {
+      musicOn = !musicOn; initAudio();
+      if (musicOn) startMusic();
+      refreshAudioBtns();
+    });
+    $("#btn-sfx").addEventListener("click", () => {
+      sfxOn = !sfxOn; initAudio(); refreshAudioBtns();
+    });
+
+    function toggleFS() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { });
+      else document.exitFullscreen?.();
+    }
+    $("#btn-fs").addEventListener("click", toggleFS);
+
+    $("#btn-edit").addEventListener("click", () => {
+      $("#in-game").value = CONFIG.gameName;
+      $("#in-group").value = CONFIG.groupName;
+      $("#in-members").value = CONFIG.members.join("\n");
+      $("#edit").classList.add("show");
+      $("#in-game").focus();
+    });
+    $("#edit-cancel").addEventListener("click", () => $("#edit").classList.remove("show"));
+    $("#edit-save").addEventListener("click", () => {
+      CONFIG.gameName = $("#in-game").value.trim() || "COMBI-QUEST";
+      CONFIG.groupName = $("#in-group").value.trim() || "GRUPO 1";
+      CONFIG.members = $("#in-members").value.split("\n").map(s => s.trim()).filter(Boolean);
+      try {
+        localStorage.setItem("combiquest_cfg", JSON.stringify({
+          gameName: CONFIG.gameName, groupName: CONFIG.groupName, members: CONFIG.members
+        }));
+      } catch (e) { }
+      renderStart();
+      $("#edit").classList.remove("show");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.target.matches("input,textarea")) return;
+      const k = e.key.toLowerCase();
+      if (k === "m") { $("#btn-music").click(); return; }
+      if (k === "s") { $("#btn-sfx").click(); return; }
+      if (k === "f") { toggleFS(); return; }
+      if (k === "p" || k === "escape") { togglePause(); return; }
+
+      const scr = activeScreen();
+      if (k === "enter" || k === " ") {
+        e.preventDefault();
+        if ($("#pause").classList.contains("show")) return togglePause(false);
+        if ($("#modal").classList.contains("show")) return nextPhase();
+        if (scr === "start" && !$("#edit").classList.contains("show")) return startGame();
+        if (scr === "end" && $("#results").classList.contains("show")) return startGame();
+        return;
+      }
+      if (scr === "level" && !state.answered) {
+        const idx = ["1", "2", "3", "4"].indexOf(k) >= 0 ? ["1", "2", "3", "4"].indexOf(k) : ["a", "b", "c", "d"].indexOf(k);
+        if (idx >= 0) answer(idx);
+      }
+    });
+
+    document.addEventListener("pointerdown", () => {
+      if (AC && AC.state === "suspended") AC.resume();
+    });
+
+    refreshAudioBtns();
+  </script>
+</body>
+
+</html>

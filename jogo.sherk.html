@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Shrek — O Reino das Possibilidades</title>
+  <style>
+    :root {
+      --ink: #09150f;
+      --panel: #182b20;
+      --panel2: #26422f;
+      --cream: #f4e7ba;
+      --gold: #f8cf58;
+      --green: #79cf65;
+      --red: #e76a55;
+      --blue: #6eb4d8;
+      --pixel: "Courier New", monospace
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07110d;
+      color: var(--cream);
+      font-family: var(--pixel)
+    }
+
+    button,
+    input {
+      font: inherit
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation
+    }
+
+    #stage {
+      position: relative;
+      width: min(100vw, 177.7778vh);
+      height: min(100vh, 56.25vw);
+      margin: auto;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #0b1b13;
+      overflow: hidden;
+      border: 4px solid #213b2a;
+      box-shadow: 0 0 0 4px #050b07, 0 0 34px #000
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges
+    }
+
+    #hud {
+      position: absolute;
+      inset: 0 0 auto 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 9px 12px;
+      pointer-events: none;
+      text-shadow: 2px 2px #07110d;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: .3px
+    }
+
+    .hudbox {
+      background: rgba(5, 15, 10, .78);
+      border: 2px solid #d5dfad;
+      box-shadow: 3px 3px 0 #07110d;
+      padding: 6px 8px;
+      min-width: 118px;
+      line-height: 1.6
+    }
+
+    .hudright {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start
+    }
+
+    .sigils {
+      display: flex;
+      gap: 4px
+    }
+
+    .sigil {
+      width: 19px;
+      height: 19px;
+      border: 2px solid #8b9e75;
+      background: #25372a;
+      text-align: center;
+      line-height: 15px;
+      color: #71816d
+    }
+
+    .sigil.on {
+      background: #f0c94c;
+      color: #26311b;
+      border-color: #fff0a5
+    }
+
+    #prompt {
+      position: absolute;
+      left: 50%;
+      bottom: 13%;
+      transform: translateX(-50%);
+      background: #101b13;
+      border: 3px solid #f7e8ae;
+      padding: 8px 12px;
+      box-shadow: 3px 3px #050b07;
+      color: #fff3c4;
+      font-size: 12px;
+      white-space: nowrap;
+      display: none;
+      pointer-events: none
+    }
+
+    #toast {
+      position: absolute;
+      left: 50%;
+      top: 17%;
+      transform: translateX(-50%);
+      background: #16291b;
+      border: 3px solid var(--gold);
+      padding: 8px 14px;
+      box-shadow: 4px 4px #050b07;
+      font-size: 11px;
+      display: none;
+      text-align: center;
+      max-width: 90%;
+      line-height: 1.5
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 8, 5, .78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 5
+    }
+
+    .overlay.show {
+      display: flex
+    }
+
+    .card {
+      width: min(720px, 96%);
+      max-height: 94%;
+      overflow: auto;
+      background: var(--cream);
+      color: #18251a;
+      border: 5px solid #101a12;
+      box-shadow: 0 0 0 4px #9eae78, 8px 8px 0 #030805;
+      padding: 18px;
+      line-height: 1.45
+    }
+
+    .card h1,
+    .card h2,
+    .card h3 {
+      margin: 0 0 10px;
+      font-weight: 900;
+      line-height: 1.3
+    }
+
+    .card h1 {
+      font-size: clamp(19px, 3vw, 32px);
+      color: #325d32;
+      text-shadow: 2px 2px #d4d29b
+    }
+
+    .card h2 {
+      font-size: 17px;
+      color: #315a35
+    }
+
+    .card h3 {
+      font-size: 12px;
+      color: #6d4b1e;
+      margin-top: 15px
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #895d29;
+      font-weight: bold;
+      margin-bottom: 9px
+    }
+
+    .card p {
+      font-family: Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 8px 0
+    }
+
+    .subtle {
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      color: #5e684f
+    }
+
+    .btn {
+      border: 3px solid #111e13;
+      background: #30613a;
+      color: #fff3c4;
+      padding: 10px 13px;
+      box-shadow: 3px 3px 0 #132417;
+      font-weight: bold;
+      font-size: 12px;
+      min-height: 40px
+    }
+
+    .btn:hover {
+      filter: brightness(1.16);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #132417
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #132417
+    }
+
+    .btn.gold {
+      background: #c18b28;
+      color: #1e2415
+    }
+
+    .btn.red {
+      background: #a84236
+    }
+
+    .btn.blue {
+      background: #356b8a
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 15px
+    }
+
+    .methodgrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0
+    }
+
+    .method {
+      border: 3px solid #344533;
+      background: #e3ddb4;
+      color: #21311f;
+      padding: 9px 5px;
+      min-height: 62px;
+      font-size: 11px;
+      font-weight: bold;
+      box-shadow: 2px 2px #a7a17d
+    }
+
+    .method small {
+      display: block;
+      font-size: 9px;
+      margin-top: 5px;
+      opacity: .8
+    }
+
+    .method.selected {
+      background: #b9dd8e;
+      border-color: #1f5b2b;
+      outline: 2px solid #fff
+    }
+
+    .method:focus-visible,
+    .btn:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #2879b3;
+      outline-offset: 2px
+    }
+
+    .answerline {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-top: 8px
+    }
+
+    .answerline input {
+      min-width: 0;
+      flex: 1;
+      border: 3px solid #3f523b;
+      background: #fffdf0;
+      color: #18251a;
+      padding: 10px;
+      font-size: 18px;
+      font-weight: bold
+    }
+
+    .hintbox {
+      background: #e7edc9;
+      border-left: 5px solid #71964b;
+      padding: 10px;
+      margin-top: 10px;
+      font-family: Arial, sans-serif;
+      font-size: 14px
+    }
+
+    .steps {
+      background: #f8f2d7;
+      border: 2px dashed #a28a4f;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-family: Arial, sans-serif;
+      font-size: 14px
+    }
+
+    .steps ol {
+      margin: 6px 0 0;
+      padding-left: 22px
+    }
+
+    .steps li {
+      margin: 6px 0
+    }
+
+    .good {
+      color: #205d2b;
+      font-weight: bold
+    }
+
+    .bad {
+      color: #9f352c;
+      font-weight: bold
+    }
+
+    .smallnote {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #5d644e;
+      margin-top: 8px
+    }
+
+    #start .card {
+      text-align: center;
+      width: min(680px, 96%);
+      background: #e9e3b9
+    }
+
+    #start .hero-title {
+      font-size: clamp(20px, 4vw, 40px);
+      color: #2c6536;
+      text-shadow: 3px 3px #b5b777, 5px 5px #1a301d;
+      letter-spacing: 1px
+    }
+
+    #start .subtitle {
+      font-size: clamp(10px, 1.5vw, 14px);
+      color: #71502a;
+      font-weight: bold;
+      margin: 10px 0 16px
+    }
+
+    #start .intro {
+      background: #d8d5a9;
+      border: 3px solid #425c36;
+      padding: 12px;
+      text-align: left;
+      margin: 12px 0;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5
+    }
+
+    #mobile {
+      position: absolute;
+      inset: auto 8px 8px;
+      display: none;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 3
+    }
+
+    .touchcluster {
+      display: flex;
+      gap: 7px;
+      pointer-events: auto
+    }
+
+    .touchbtn {
+      width: 46px;
+      height: 42px;
+      border: 2px solid #f2e7bb;
+      background: #102018cc;
+      color: #fff3c6;
+      font-weight: bold;
+      font-size: 17px;
+      box-shadow: 2px 2px #000;
+      touch-action: none;
+      user-select: none
+    }
+
+    .touchbtn:active {
+      background: #486e43
+    }
+
+    @media(max-width:700px) {
+      #stage {
+        border-width: 2px
+      }
+
+      #hud {
+        padding: 5px;
+        font-size: 8px
+      }
+
+      .hudbox {
+        min-width: 90px;
+        padding: 4px 5px
+      }
+
+      .sigil {
+        width: 15px;
+        height: 15px;
+        line-height: 11px;
+        font-size: 8px
+      }
+
+      .card {
+        padding: 12px
+      }
+
+      .card p {
+        font-size: 14px
+      }
+
+      .methodgrid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      #mobile {
+        display: flex
+      }
+
+      .btn {
+        font-size: 10px;
+        padding: 8px
+      }
+
+      .answerline {
+        flex-direction: column
+      }
+    }
+
+    @media(max-height:480px) {
+      .card {
+        max-height: 90%;
+        padding: 10px
+      }
+
+      .card p {
+        font-size: 13px
+      }
+
+      .method {
+        min-height: 48px;
+        padding: 5px
+      }
+
+      .methodgrid {
+        margin: 5px 0
+      }
+
+      .hintbox,
+      .steps {
+        padding: 7px;
+        font-size: 12px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="stage">
+    <canvas id="game" width="480" height="270" aria-label="Jogo de aventura em pixel art"></canvas>
+    <div id="hud">
+      <div class="hudbox">
+        <div id="zoneName">PÂNTANO</div>
+        <div>♥ <span id="health">3</span>　★ <span id="score">000000</span></div>
+        <div>CEBOLAS <span id="onions">00</span></div>
+      </div>
+      <div class="hudright">
+        <div class="hudbox">EMBLEMAS <div class="sigils"><span class="sigil" id="s-pfc">F</span><span class="sigil"
+              id="s-perm">P</span><span class="sigil" id="s-arr">A</span><span class="sigil" id="s-comb">C</span></div>
+          <div id="progress">0/10 DESAFIOS</div>
+        </div>
+      </div>
+    </div>
+    <div id="prompt"></div>
+    <div id="toast"></div>
+    <div id="mobile">
+      <div class="touchcluster"><button class="touchbtn" data-hold="left">◀</button><button class="touchbtn"
+          data-hold="right">▶</button></div>
+      <div class="touchcluster"><button class="touchbtn" data-action="interact">E</button><button class="touchbtn"
+          data-action="jump">▲</button><button class="touchbtn" data-action="roar">R</button></div>
+    </div>
+    <section class="overlay show" id="start">
+      <div class="card">
+        <div class="eyebrow">UMA AVENTURA DE EXPLORAÇÃO E RACIOCÍNIO</div>
+        <div class="hero-title">SHREK: O REINO<br>DAS POSSIBILIDADES</div>
+        <div class="subtitle">AVENTURA 8-BIT • ANÁLISE COMBINATÓRIA</div>
+        <div class="intro"><b>Farquaad roubou os quatro emblemas da contagem.</b> Explore o pântano, visite quatro
+          regiões, ajude os moradores e recupere os emblemas. Cada desafio exige escolher o raciocínio matemático e
+          calcular a resposta. Não existe cronômetro: explore no seu ritmo.</div>
+        <div class="row" style="justify-content:center"><button class="btn gold" id="startBtn">▶ COMEÇAR A
+            AVENTURA</button><button class="btn" id="howBtn">COMO JOGAR</button></div>
+        <div class="smallnote">Recorde salvo neste navegador: <b id="bestStart">0</b></div>
+      </div>
+    </section>
+    <section class="overlay" id="dialog">
+      <div class="card">
+        <div class="eyebrow" id="dialogTag">DESAFIO</div>
+        <h2 id="dialogTitle">Desafio</h2>
+        <p id="questionText"></p>
+        <h3>1. QUAL É A ESTRATÉGIA?</h3>
+        <div class="subtle">Escolha o conceito que resolve o problema antes de fazer a conta.</div>
+        <div class="methodgrid" id="methodGrid">
+          <button class="method" data-method="pfc">PFC<small>Etapas multiplicadas</small></button>
+          <button class="method" data-method="perm">PERMUTAÇÃO<small>Ordenar todos</small></button>
+          <button class="method" data-method="arr">ARRANJO<small>Ordem importa</small></button>
+          <button class="method" data-method="comb">COMBINAÇÃO<small>Ordem não importa</small></button>
+        </div>
+        <h3>2. CALCULE O RESULTADO</h3>
+        <div class="answerline"><input id="answerInput" type="text" inputmode="numeric" autocomplete="off"
+            placeholder="Digite apenas o resultado" aria-label="Resultado da conta"><button class="btn gold"
+            id="checkBtn">CONFERIR</button></div>
+        <div id="feedback" aria-live="polite"></div>
+        <div class="actions"><button class="btn" id="closeDialog">VOLTAR AO JOGO</button><button class="btn gold"
+            id="continueBtn" style="display:none">CONCLUIR DESAFIO</button></div>
+      </div>
+    </section>
+    <section class="overlay" id="talk">
+      <div class="card">
+        <div class="eyebrow" id="talkEyebrow">CONVERSA</div>
+        <h2 id="talkTitle">Burro</h2>
+        <p id="talkText"></p>
+        <div class="actions"><button class="btn gold" id="talkOk">ENTENDI</button></div>
+      </div>
+    </section>
+    <section class="overlay" id="pause">
+      <div class="card" style="max-width:420px;text-align:center">
+        <div class="eyebrow">O PÂNTANO ESTÁ EM PAUSA</div>
+        <h1>PAUSADO</h1>
+        <p>Respire, ogro. A aventura continua quando estiver pronto.</p>
+        <div class="actions" style="justify-content:center"><button class="btn gold"
+            id="resumeBtn">CONTINUAR</button><button class="btn" id="journalBtn">CADERNO DE FÓRMULAS</button><button
+            class="btn red" id="exitBtn">SAIR AO MENU</button></div>
+      </div>
+    </section>
+    <section class="overlay" id="journal">
+      <div class="card">
+        <div class="eyebrow">CADERNO DO OGRO</div>
+        <h2>Como escolher a estratégia?</h2>
+        <p><b>Princípio Fundamental da Contagem (PFC):</b> quando uma tarefa tem etapas sucessivas, multiplique as
+          possibilidades de cada etapa.</p>
+        <p><b>Permutação:</b> organiza todos os elementos. Em geral, <b>P(n) = n!</b>. Com repetição, divida pelos
+          fatoriais das repetições.</p>
+        <p><b>Arranjo:</b> escolhe parte dos elementos e a ordem importa: <b>A(n,p) = n!/(n−p)!</b>.</p>
+        <p><b>Combinação:</b> escolhe parte dos elementos e a ordem não importa: <b>C(n,p) = n!/[p!(n−p)!]</b>.</p>
+        <div id="journalProgress" class="hintbox"></div>
+        <div class="hintbox"><b>Teste rápido:</b> trocar a ordem muda o resultado? Se sim, pense em arranjo ou
+          permutação. Se não, pense em combinação. Se há escolhas em etapas, pense no PFC.</div>
+        <div class="actions"><button class="btn gold" id="journalClose">FECHAR CADERNO</button></div>
+      </div>
+    </section>
+    <section class="overlay" id="ending">
+      <div class="card" style="text-align:center">
+        <div class="eyebrow">MISSÃO CONCLUÍDA</div>
+        <h1>O PÂNTANO ESTÁ SALVO!</h1>
+        <p id="endingText"></p>
+        <div class="row" style="justify-content:center;margin:12px 0">
+          <div class="hudbox" style="color:#fff">PONTOS<br><span id="endingScore">0</span></div>
+          <div class="hudbox" style="color:#fff">DESAFIOS<br><span id="endingSolved">10/10</span></div>
+          <div class="hudbox" style="color:#fff">CEBOLAS<br><span id="endingOnions">0</span></div>
+        </div>
+        <p class="subtle" id="bestText"></p>
+        <div class="actions" style="justify-content:center"><button class="btn gold" id="againBtn">JOGAR
+            NOVAMENTE</button></div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const W = 480, H = 270, FLOOR = 232, PLAYER_W = 18, PLAYER_H = 27;
+      const $ = id => document.getElementById(id);
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const C = { ink: '#09150f', deep: '#10271b', leaf: '#2f743d', light: '#83ca58', gold: '#f8cf58', cream: '#f4e7ba', bark: '#77452b', rock: '#566b70', stone: '#9ba9a0', red: '#b94e3e' };
+
+      const QUESTIONS = [
+        { id: 0, tag: 'pfc', name: 'O BANQUETE DO PÂNTANO', q: 'Na Lanchonete do Reino, um combo vem com <b>1 sanduíche, 1 bebida e 1 sobremesa</b>. Há 4 sanduíches, 3 bebidas e 2 sobremesas no cardápio. Quantos combos diferentes podem ser montados?', answer: 24, steps: ['Montar um combo é uma sequência de 3 escolhas: sanduíche, bebida e sobremesa.', 'Pelo <b>Princípio Fundamental da Contagem (PFC)</b>, quando as etapas acontecem juntas, <b>multiplicamos</b> as possibilidades de cada uma.', '<b>4 × 3 × 2 = 24</b>.', 'Resposta: <b>24 combos</b>.'], tip: 'Somar (4 + 3 + 2 = 9) é o erro clássico: somamos quando é uma escolha OU outra; multiplicamos quando é uma escolha E outra.' },
+        { id: 1, tag: 'pfc', name: 'O COFRE DE DULOC', q: 'O cofre do castelo usa uma senha de <b>4 algarismos distintos</b> (de 0 a 9), e o <b>primeiro algarismo não pode ser 0</b>. Quantas senhas diferentes são possíveis?', answer: 4536, steps: ['Comece pela posição com restrição: o 1º algarismo pode ser de 1 a 9 → <b>9 opções</b>.', '2º algarismo: pode ser qualquer um dos 10, menos o que já foi usado → <b>9 opções</b> (agora o 0 pode entrar!).', '3º algarismo: <b>8 opções</b>. 4º algarismo: <b>7 opções</b>.', 'Pelo PFC: <b>9 × 9 × 8 × 7 = 4 536</b> senhas.'], tip: '5 040 = 10 × 9 × 8 × 7 é a conta de quem esqueceu a restrição do zero na primeira posição.' },
+        { id: 2, tag: 'perm', name: 'O CÓDIGO DAS LETRAS', q: 'Quantos anagramas da palavra <b>MOEDA</b> começam por <b>vogal</b>?', answer: 72, steps: ['MOEDA tem 5 letras diferentes: M, O, E, D, A. As vogais são O, E, A → <b>3 opções</b> para a 1ª posição.', 'Escolhida a 1ª letra, sobram 4 letras para 4 posições: <b>P₄ = 4! = 4 × 3 × 2 × 1 = 24</b>.', 'Pelo PFC: <b>3 × 24 = 72</b> anagramas.'], tip: '120 = 5! seria o total de anagramas, sem a exigência de começar por vogal.' },
+        { id: 3, tag: 'perm', name: 'A PALAVRA BANANA', q: 'Quantos anagramas <b>distintos</b> podem ser formados com as letras da palavra <b>BANANA</b>?', answer: 60, steps: ['BANANA tem 6 letras: <b>A</b> aparece 3 vezes, <b>N</b> aparece 2 vezes e <b>B</b> aparece 1 vez.', 'Se todas fossem diferentes, seriam <b>6! = 720</b>. Mas trocar letras iguais de lugar não cria um anagrama novo.', 'Usamos a <b>permutação com repetição</b>: <b>6! ÷ (3! · 2!) = 720 ÷ 12</b>.', 'Resultado: <b>60 anagramas</b>.'], tip: 'Letra repetida? Divida pelo fatorial da quantidade de vezes que cada uma se repete.' },
+        { id: 4, tag: 'arr', name: 'O PÓDIO DA ARENA', q: 'Na Corrida dos Cogumelos, <b>8 pilotos</b> disputam o pódio. De quantas maneiras diferentes podem ser ocupados o <b>1º, o 2º e o 3º lugares</b>?', answer: 336, steps: ['A <b>ordem importa</b>: Ana, Beto, Caio no pódio é diferente de Beto, Ana, Caio. Então é <b>arranjo</b>.', '<b>A(8,3) = 8! ÷ (8 − 3)! = 8! ÷ 5!</b>.', '<b>8 × 7 × 6 = 336</b> pódios possíveis.'], tip: '56 = C(8,3): seria a resposta se só quiséssemos saber QUEM sobe no pódio, sem importar a posição.' },
+        { id: 5, tag: 'comb', name: 'A EQUIPE DA FEIRA', q: 'Uma turma tem <b>9 alunos</b> e vai escolher <b>4</b> para representar a sala na Feira de Matemática. Todos terão a <b>mesma função</b>. Quantas equipes diferentes são possíveis?', answer: 126, steps: ['Como todos têm a mesma função, a <b>ordem NÃO importa</b> → é <b>combinação</b>.', '<b>C(9,4) = 9! ÷ (4! · 5!)</b>.', '<b>(9 × 8 × 7 × 6) ÷ (4 × 3 × 2 × 1) = 3 024 ÷ 24</b>.', 'Resultado: <b>126 equipes</b>.'], tip: 'Teste rápido: troque dois escolhidos de lugar. Se nada muda, é combinação. Se muda, é arranjo.' },
+        { id: 6, tag: 'comb', name: 'A COMISSÃO REAL', q: 'Um grupo tem <b>6 meninas e 4 meninos</b>. Quantas comissões de 5 pessoas podem ser formadas com <b>exatamente 3 meninas e 2 meninos</b>?', answer: 120, steps: ['Escolher 3 entre 6 meninas: <b>C(6,3) = (6 × 5 × 4) ÷ (3 × 2 × 1) = 20</b>.', 'Escolher 2 entre 4 meninos: <b>C(4,2) = (4 × 3) ÷ (2 × 1) = 6</b>.', 'As duas escolhas acontecem juntas → PFC: <b>20 × 6 = 120</b> comissões.'], tip: 'Faça duas combinações separadas e depois multiplique os resultados, pois as duas escolhas precisam acontecer.' },
+        { id: 7, tag: 'perm', name: 'A FOTO DOS AMIGOS', q: 'Cinco amigos, entre eles <b>Ana e Bia</b>, vão tirar uma foto lado a lado. De quantas formas eles podem se posicionar se Ana e Bia querem ficar <b>sempre juntas</b>?', answer: 48, steps: ['Truque do bloco: “cole” Ana e Bia num único bloco <b>[AB]</b>. Agora são 4 elementos: [AB], C, D, E.', 'Permutando esses 4 elementos: <b>4! = 24</b>.', 'Dentro do bloco, elas podem trocar de lugar (AB ou BA): <b>2! = 2</b>.', 'Total: <b>24 × 2 = 48</b> fotos diferentes.'], tip: 'Não esqueça de permutar as pessoas DENTRO do bloco: é aí que muita gente marca 24.' },
+        { id: 8, tag: 'comb', name: 'O SALÃO OCTOGONAL', q: 'O salão principal do castelo tem a forma de um <b>octógono</b> (polígono de 8 lados). Quantas <b>diagonais</b> esse octógono possui?', answer: 20, steps: ['Todo segmento liga 2 dos 8 vértices, e o segmento AB é o mesmo que BA (ordem não importa): <b>C(8,2) = (8 × 7) ÷ 2 = 28</b> segmentos.', 'Desses 28 segmentos, <b>8 são os lados</b> do octógono, e lado não é diagonal.', 'Diagonais: <b>28 − 8 = 20</b>.', 'Conferindo pela fórmula: <b>d = n(n − 3) ÷ 2 = 8 · 5 ÷ 2 = 20</b>.'], tip: '28 é o número total de segmentos entre vértices; o enunciado pediu só as diagonais.' },
+        { id: 9, tag: 'comb', name: 'O ÚLTIMO PLANO DE FARQUAAD', q: 'Para a missão final, será formada uma equipe de <b>4 pessoas</b> escolhidas entre <b>3 professores e 5 alunos</b>. Quantas equipes têm <b>PELO MENOS 1 professor</b>?', answer: 65, steps: ['Total de equipes, sem restrição: <b>C(8,4) = (8 × 7 × 6 × 5) ÷ 24 = 70</b>.', 'Equipes proibidas (nenhum professor, ou seja, só alunos): <b>C(5,4) = 5</b>.', 'Pelo menos 1 professor = total − nenhum professor: <b>70 − 5 = 65</b> equipes.'], tip: 'Viu “pelo menos um”? Use o complementar: TOTAL − (casos com nenhum).' }
+      ];
+      const METHOD_NAMES = { pfc: 'Princípio Fundamental da Contagem', perm: 'Permutação', arr: 'Arranjo', comb: 'Combinação' };
+      const ZONES = {
+        hub: { title: 'PÂNTANO DO SHREK', theme: 'swamp', width: 760, questions: [], stations: [], portals: [{ x: 170, zone: 'market', label: 'MERCADO' }, { x: 300, zone: 'forest', label: 'FLORESTA' }, { x: 430, zone: 'arena', label: 'ARENA' }, { x: 560, zone: 'tower', label: 'TORRE' }, { x: 690, zone: 'castle', label: 'CASTELO' }], platforms: [{ x: 250, y: 185, w: 64 }, { x: 385, y: 160, w: 70 }, { x: 520, y: 190, w: 60 }], coins: [{ x: 270, y: 160 }, { x: 405, y: 135 }, { x: 540, y: 165 }], potions: [{ x: 625, y: 145 }], enemies: [] },
+        market: { title: 'MERCADO DO REINO', theme: 'market', width: 850, questions: [0, 1], stations: [{ x: 205, q: 0, type: 'stall' }, { x: 595, q: 1, type: 'chest' }], platforms: [{ x: 120, y: 190, w: 75 }, { x: 325, y: 166, w: 65 }, { x: 500, y: 190, w: 75 }, { x: 690, y: 158, w: 70 }], coins: [{ x: 145, y: 165 }, { x: 354, y: 140 }, { x: 525, y: 165 }, { x: 715, y: 132 }], waffles: [{ x: 430, y: FLOOR - 14 }], potions: [{ x: 745, y: 132 }], enemies: [{ x: 390, min: 360, max: 470, x: 395, speed: .42 }] },
+        forest: { title: 'FLORESTA DOS ANAGRAMAS', theme: 'forest', width: 1060, questions: [2, 3, 7], stations: [{ x: 190, q: 2, type: 'letters' }, { x: 515, q: 3, type: 'bananas' }, { x: 865, q: 7, type: 'photo' }], platforms: [{ x: 90, y: 190, w: 80 }, { x: 285, y: 165, w: 75 }, { x: 440, y: 185, w: 80 }, { x: 665, y: 160, w: 75 }, { x: 810, y: 185, w: 65 }, { x: 960, y: 155, w: 70 }], coins: [{ x: 110, y: 165 }, { x: 306, y: 140 }, { x: 465, y: 160 }, { x: 690, y: 135 }, { x: 835, y: 160 }, { x: 985, y: 130 }], waffles: [{ x: 600, y: FLOOR - 14 }], potions: [{ x: 1005, y: 126 }], enemies: [{ x: 355, min: 325, max: 420, x: 350, speed: .5 }, { x: 735, min: 700, max: 790, x: 740, speed: .6 }] },
+        arena: { title: 'ARENA DOS ARRANJOS', theme: 'arena', width: 780, questions: [4], stations: [{ x: 490, q: 4, type: 'podium' }], platforms: [{ x: 100, y: 185, w: 90 }, { x: 270, y: 155, w: 70 }, { x: 420, y: 182, w: 65 }, { x: 610, y: 155, w: 80 }], coins: [{ x: 130, y: 160 }, { x: 300, y: 130 }, { x: 640, y: 130 }], waffles: [{ x: 240, y: FLOOR - 14 }], potions: [{ x: 650, y: 128 }], enemies: [{ x: 280, min: 245, max: 365, x: 290, speed: .65 }, { x: 660, min: 620, max: 720, x: 660, speed: .5 }] },
+        tower: { title: 'TORRE DAS COMBINAÇÕES', theme: 'tower', width: 1110, questions: [5, 6, 8], stations: [{ x: 195, q: 5, type: 'board' }, { x: 540, q: 6, type: 'table' }, { x: 900, q: 8, type: 'octagon' }], platforms: [{ x: 110, y: 190, w: 75 }, { x: 300, y: 160, w: 80 }, { x: 470, y: 190, w: 80 }, { x: 680, y: 160, w: 75 }, { x: 830, y: 185, w: 75 }, { x: 1000, y: 150, w: 70 }], coins: [{ x: 135, y: 165 }, { x: 325, y: 135 }, { x: 495, y: 165 }, { x: 705, y: 135 }, { x: 855, y: 160 }, { x: 1025, y: 125 }], waffles: [{ x: 745, y: FLOOR - 14 }], potions: [{ x: 1045, y: 118 }], enemies: [{ x: 390, min: 350, max: 450, x: 390, speed: .55 }, { x: 760, min: 730, max: 810, x: 765, speed: .45 }] },
+        castle: { title: 'CASTELO DE DULOC', theme: 'castle', width: 780, questions: [9], stations: [{ x: 530, q: 9, type: 'boss' }], platforms: [{ x: 120, y: 190, w: 75 }, { x: 300, y: 160, w: 70 }, { x: 430, y: 185, w: 70 }, { x: 640, y: 155, w: 70 }], coins: [{ x: 150, y: 165 }, { x: 330, y: 135 }, { x: 670, y: 130 }], waffles: [{ x: 270, y: FLOOR - 14 }], potions: [{ x: 680, y: 120 }], enemies: [{ x: 320, min: 280, max: 390, x: 320, speed: .55 }] }
+      };
+      const ZONE_EMBLEM = { market: 'pfc', forest: 'perm', arena: 'arr', tower: 'comb' };
+      const state = { mode: 'start', zone: 'hub', player: { x: 70, y: FLOOR - PLAYER_H, vx: 0, vy: 0, ground: true, face: 1, frame: 0, hp: 3, inv: 0, jumps: 0 }, camera: 0, score: 0, onions: 0, solved: new Set(), emblems: new Set(), coins: [], waffles: [], potions: [], enemies: [], particles: [], roar: 0, roarCooldown: 0, interact: null, toastTimer: 0, dialogQ: null, wrongCount: 0, selectedMethod: null, best: Number(localStorage.getItem('shrekCombiBest') || 0), talked: false, talkReturnMode: 'play', zoneCleared: {}, doorCooldown: 0 };
+      const keys = { left: false, right: false };
+      let audio = null, lastTime = 0, shake = 0;
+
+      function sfx(freq = 440, dur = .09, type = 'square', vol = .05) { try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); const o = audio.createOscillator(), g = audio.createGain(); o.type = type; o.frequency.setValueAtTime(freq, audio.currentTime); g.gain.setValueAtTime(vol, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + dur) } catch (e) { } }
+      function sound(kind) { if (kind === 'jump') { sfx(250, .13, 'square', .05); sfx(520, .08, 'square', .035) } if (kind === 'coin') { sfx(880, .07, 'square', .06); setTimeout(() => sfx(1320, .1, 'square', .045), 65) } if (kind === 'hit') { sfx(120, .22, 'sawtooth', .08) } if (kind === 'roar') { sfx(100, .35, 'sawtooth', .09); setTimeout(() => sfx(65, .3, 'triangle', .07), 80) } if (kind === 'good') { [523, 659, 784, 1047].forEach((n, i) => setTimeout(() => sfx(n, .11, 'square', .04), i * 75)) } if (kind === 'bad') { sfx(220, .17, 'sawtooth', .06); setTimeout(() => sfx(160, .22, 'sawtooth', .05), 150) } if (kind === 'portal') { sfx(400, .13, 'triangle', .05); setTimeout(() => sfx(680, .2, 'triangle', .045), 110) } }
+      function currentZone() { return ZONES[state.zone] }
+      function completedIn(zone) { return ZONES[zone].questions.filter(id => state.solved.has(id)).length }
+      function isZoneClear(zone) { return completedIn(zone) === ZONES[zone].questions.length && ZONES[zone].questions.length > 0 }
+      function allSeals() { return ['market', 'forest', 'arena', 'tower'].every(z => isZoneClear(z)) }
+      function updateHud() { $('zoneName').textContent = currentZone().title; $('health').textContent = '♥'.repeat(state.player.hp); $('score').textContent = String(state.score).padStart(6, '0'); $('onions').textContent = String(state.onions).padStart(2, '0'); $('progress').textContent = `${state.solved.size}/10 DESAFIOS`; for (const [id, tag] of Object.entries({ pfc: 'market', perm: 'forest', arr: 'arena', comb: 'tower' })) { $('s-' + id).classList.toggle('on', isZoneClear(tag)) } }
+      function toast(message, duration = 2300) { $('toast').textContent = message; $('toast').style.display = 'block'; state.toastTimer = duration / 1000 }
+      function enterZone(zone) { if (zone === 'castle' && !allSeals()) { toast('O castelo exige os quatro emblemas. Explore as outras regiões!'); return } state.zone = zone; state.camera = 0; state.player.x = zone === 'hub' ? 80 : 58; state.player.y = FLOOR - PLAYER_H; state.player.vx = 0; state.player.vy = 0; state.player.ground = true; state.interact = null; state.roar = 0; loadZoneItems(); updateHud(); sound('portal'); toast(zone === 'hub' ? 'Você voltou ao pântano.' : 'Nova região: ' + currentZone().title); }
+      function loadZoneItems() { const z = currentZone(); state.coins = (z.coins || []).map((o, i) => ({ ...o, id: `${state.zone}-c${i}`, taken: false })); state.waffles = (z.waffles || []).map((o, i) => ({ ...o, id: `${state.zone}-w${i}`, taken: false })); state.potions = (z.potions || []).map((o, i) => ({ ...o, id: `${state.zone}-p${i}`, taken: false })); state.enemies = (z.enemies || []).map((o, i) => ({ ...o, id: `${state.zone}-e${i}`, x: o.x, min: o.min, max: o.max, speed: o.speed, dir: 1, stun: 0, alive: true })); }
+      function openOverlay(id) { $(id).classList.add('show') }; function closeOverlay(id) { $(id).classList.remove('show') }
+      function openTalk(title, text, eyebrow = 'CONVERSA') { state.talkReturnMode = state.mode; $('talkTitle').textContent = title; $('talkText').textContent = text; $('talkEyebrow').textContent = eyebrow; openOverlay('talk'); state.mode = 'talk'; }
+      function openChallenge(qid) { const q = QUESTIONS[qid]; if (state.solved.has(qid)) { toast('Este enigma já foi resolvido.'); return } state.dialogQ = q; state.wrongCount = 0; state.selectedMethod = null; $('dialogTag').textContent = `ENIGMA ${qid + 1}/10 • ${METHOD_NAMES[q.tag].toUpperCase()}`; $('dialogTitle').textContent = q.name; $('questionText').innerHTML = q.q; $('answerInput').value = ''; $('feedback').innerHTML = ''; $('continueBtn').style.display = 'none'; $('closeDialog').style.display = 'inline-block'; document.querySelectorAll('.method').forEach(b => b.classList.remove('selected')); openOverlay('dialog'); state.mode = 'dialog'; setTimeout(() => $('answerInput').focus(), 80) }
+      function chooseMethod(btn) { if (state.mode !== 'dialog' || $('continueBtn').style.display !== 'none') return; document.querySelectorAll('.method').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); state.selectedMethod = btn.dataset.method }
+      function showSteps(q, all = true) { const lines = all ? q.steps : q.steps.slice(0, Math.min(2, q.steps.length)); return `<div class="steps"><b>RESOLUÇÃO</b><ol>${lines.map(s => `<li>${s}</li>`).join('')}</ol></div>` }
+      function submitAnswer() {
+        const q = state.dialogQ; if (!q || $('continueBtn').style.display !== 'none') return; const val = $('answerInput').value.replace(/[^0-9]/g, ''); if (!state.selectedMethod) { $('feedback').innerHTML = '<div class="hintbox bad">Primeiro escolha a estratégia matemática. Pense se a ordem importa ou se há várias etapas.</div>'; sound('bad'); return } if (!val) { $('feedback').innerHTML = '<div class="hintbox bad">Digite o resultado da sua conta para conferir.</div>'; sound('bad'); return } const methodOk = state.selectedMethod === q.tag; const numberOk = Number(val) === q.answer; if (methodOk && numberOk) { state.solved.add(q.id); const points = state.wrongCount === 0 ? 150 : state.wrongCount === 1 ? 100 : 60; state.score += points; state.onions += 1; updateHud(); sound('good'); $('feedback').innerHTML = `<div class="hintbox good"><b>Excelente, ogro estrategista!</b> Método correto e resultado certo: ${q.answer}. Você recebeu ${points} pontos e um fragmento de cebola.${showSteps(q, true)}</div>`; $('continueBtn').style.display = 'inline-block'; $('closeDialog').style.display = 'none'; return }
+        state.wrongCount++; sound('bad'); let feedback = ''; if (!methodOk) { feedback = `<b>O método escolhido não é o ideal.</b> Você marcou ${METHOD_NAMES[state.selectedMethod]}. Revise a pista: ${q.tip}` } else { feedback = `<b>A estratégia está correta, mas a conta não fechou.</b> Seu resultado foi ${val}. Refaça as etapas e confira se considerou todas as restrições.` } const reveal = state.wrongCount >= 2 ? showSteps(q, true) : showSteps(q, false); $('feedback').innerHTML = `<div class="hintbox bad">Ainda não! ${feedback}<br><br><b>Tente novamente.</b> Não há cronômetro nem perda de vida por errar.</div>${reveal}<div class="smallnote">Dica do desafio: ${q.tip}</div>`; $('answerInput').select();
+      }
+      function finishChallenge() { const q = state.dialogQ; closeOverlay('dialog'); state.mode = 'play'; state.dialogQ = null; state.player.inv = 1.2; state.particles.push({ x: state.player.x, y: state.player.y - 14, life: 1, type: 'spark' }); const zone = currentZone(); if (isZoneClear(state.zone) && ZONE_EMBLEM[state.zone] && !state.emblems.has(ZONE_EMBLEM[state.zone])) { state.emblems.add(ZONE_EMBLEM[state.zone]); toast(`EMBLEMA CONQUISTADO: ${METHOD_NAMES[ZONE_EMBLEM[state.zone]].toUpperCase()}!`, 3200); sound('good') } else toast('Enigma resolvido! Explore mais a região.'); updateHud(); if (q.id === 9) { setTimeout(showEnding, 500) } }
+      function showEnding() { state.mode = 'ending'; const best = Math.max(state.best, state.score); state.best = best; localStorage.setItem('shrekCombiBest', best); $('endingText').textContent = 'Você recuperou os quatro emblemas, desfez o último plano de Farquaad e salvou o pântano. O mais importante: resolveu os 10 desafios usando estratégias diferentes de análise combinatória.'; $('endingScore').textContent = state.score; $('endingSolved').textContent = `${state.solved.size}/10`; $('endingOnions').textContent = state.onions; $('bestText').textContent = `Recorde salvo: ${best} pontos.`; openOverlay('ending') }
+      function nearestInteractable() {
+        const p = state.player, z = currentZone(); let list = []; if (state.zone === 'hub') { list.push({ x: 80, kind: 'burro', name: 'Burro' }); for (const portal of z.portals) { list.push({ ...portal, kind: 'portal', name: portal.label }) } } else { list.push({ x: 35, kind: 'exit', name: 'Portal de retorno' }); for (const st of z.stations) { const q = QUESTIONS[st.q]; list.push({ ...st, kind: 'station', name: q.name, qid: st.q, done: state.solved.has(st.q) }) } }
+        let nearest = null, dist = Infinity; for (const o of list) { const d = Math.abs((p.x + PLAYER_W / 2) - o.x); if (d < 36 && d < dist) { nearest = o; dist = d } } return nearest
+      }
+      function interact() { if (state.mode !== 'play') return; const obj = nearestInteractable(); if (!obj) { toast('Não há nada próximo para interagir.'); return } if (obj.kind === 'burro') { state.talked = true; openTalk('Burro', 'E aí, Shrek! Farquaad escondeu quatro emblemas em regiões diferentes. Visite os portais, explore cada lugar e ajude os moradores. Em cada enigma, escolha primeiro o método (PFC, permutação, arranjo ou combinação) e depois digite o resultado. Não precisa correr: use o caderno com I e o rugido para afastar guardas.', 'GUIA DA AVENTURA'); return } if (obj.kind === 'portal') { enterZone(obj.zone); return } if (obj.kind === 'exit') { enterZone('hub'); return } if (obj.kind === 'station') { if (obj.done) { toast('Esse enigma já está concluído.'); return } openChallenge(obj.qid) } }
+      function toggleJournal() { if (state.mode === 'play') { const rows = [['Mercado do Reino', 'market'], ['Floresta dos Anagramas', 'forest'], ['Arena dos Arranjos', 'arena'], ['Torre das Combinações', 'tower']]; $('journalProgress').innerHTML = '<b>PROGRESSO DA AVENTURA</b><br>' + rows.map(([name, id]) => `${name}: <b>${completedIn(id)}/${ZONES[id].questions.length}</b> ${isZoneClear(id) ? '✓ EMblema conquistado' : '— em andamento'}`).join('<br>') + `<br><br><b>Castelo de Duloc:</b> ${allSeals() ? 'aberto' : 'bloqueado até conquistar os quatro emblemas'}`; state.mode = 'journal'; openOverlay('journal') } else if (state.mode === 'journal') { closeOverlay('journal'); state.mode = 'play' } }
+      function pauseGame() { if (state.mode === 'play') { state.mode = 'pause'; openOverlay('pause') } else if (state.mode === 'pause') { closeOverlay('pause'); state.mode = 'play' } }
+      function jump() { if (state.mode !== 'play') return; const p = state.player; if (p.jumps < 2) { p.vy = p.jumps === 0 ? -6.2 : -5.3; p.ground = false; p.jumps++; sound('jump'); state.particles.push({ x: p.x + 9, y: p.y + 26, life: .5, type: 'dust' }) } }
+      function roar() { if (state.mode !== 'play' || state.roarCooldown > 0) return; state.roar = .48; state.roarCooldown = 2.1; shake = 4; sound('roar'); for (const e of state.enemies) { if (e.alive && Math.abs(e.x - state.player.x) < 96) { e.stun = 2.6; e.dir = Math.sign(e.x - state.player.x) || 1; state.score += 10 } } for (let i = 0; i < 12; i++)state.particles.push({ x: state.player.x + PLAYER_W / 2 + rand(-10, 10), y: state.player.y + 12 + rand(-8, 8), life: .55, type: 'wave', vx: rand(-1, 1), vy: rand(-.5, .5) }) }
+      function hurt() { const p = state.player; if (p.inv > 0) return; p.hp--; p.inv = 1.25; p.vx = -p.face * 2; p.vy = -3; sound('hit'); shake = 5; if (p.hp <= 0) { p.hp = 2; p.x = state.zone === 'hub' ? 80 : 60; p.y = FLOOR - PLAYER_H; p.vx = 0; p.vy = 0; state.score = Math.max(0, state.score - 30); toast('Você voltou ao último portal. Perdeu 30 pontos, mas não o progresso.') } updateHud() }
+      function rectsOverlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y }
+      function update(dt) {
+        if (state.mode !== 'play') return; const p = state.player, z = currentZone(); const speed = 2.25; p.vx = (keys.right ? speed : 0) - (keys.left ? speed : 0); if (p.vx) p.face = Math.sign(p.vx); p.x += p.vx; const worldMax = z.width - 24; p.x = clamp(p.x, 0, worldMax); const oldY = p.y; p.vy += 17 * dt; p.y += p.vy; p.ground = false; if (p.y + PLAYER_H >= FLOOR) { p.y = FLOOR - PLAYER_H; p.vy = 0; p.ground = true; p.jumps = 0 } for (const plat of z.platforms || []) { const prevBottom = oldY + PLAYER_H, nowBottom = p.y + PLAYER_H; if (p.vy >= 0 && prevBottom <= plat.y + 2 && nowBottom >= plat.y && p.x + PLAYER_W > plat.x && p.x < plat.x + plat.w) { p.y = plat.y - PLAYER_H; p.vy = 0; p.ground = true; p.jumps = 0 } }
+        p.inv = Math.max(0, p.inv - dt); state.roar = Math.max(0, state.roar - dt); state.roarCooldown = Math.max(0, state.roarCooldown - dt); state.doorCooldown = Math.max(0, state.doorCooldown - dt); p.frame += dt * 10; state.camera = clamp(p.x - 185, 0, Math.max(0, z.width - W));
+        for (const e of state.enemies) { if (!e.alive) continue; if (e.stun > 0) { e.stun -= dt; continue } e.x += e.speed * e.dir * (e.stun > 0 ? .2 : 1); if (e.x < e.min || e.x > e.max) e.dir *= -1; if (rectsOverlap({ x: p.x + 3, y: p.y + 4, w: 12, h: 22 }, { x: e.x, y: FLOOR - 22, w: 16, h: 20 })) hurt() }
+        for (const item of state.coins) { if (!item.taken && rectsOverlap({ x: p.x, y: p.y, w: PLAYER_W, h: PLAYER_H }, { x: item.x - 6, y: item.y - 7, w: 12, h: 14 })) { item.taken = true; state.onions++; state.score += 25; sound('coin'); state.particles.push({ x: item.x, y: item.y, life: .7, type: 'spark' }); updateHud() } }
+        for (const item of state.waffles) { if (!item.taken && rectsOverlap({ x: p.x, y: p.y, w: PLAYER_W, h: PLAYER_H }, { x: item.x - 7, y: item.y - 7, w: 14, h: 14 })) { item.taken = true; p.hp = Math.min(3, p.hp + 1); state.score += 10; sfx(660, .15, 'triangle', .05); toast('Waffle do Burro: +1 vida!'); updateHud() } }
+        for (const item of state.potions) { if (!item.taken && rectsOverlap({ x: p.x, y: p.y, w: PLAYER_W, h: PLAYER_H }, { x: item.x - 7, y: item.y - 8, w: 14, h: 16 })) { item.taken = true; p.inv = 5; state.score += 20; toast('Poção Felizes para Sempre: invencibilidade!'); updateHud() } }
+        state.particles = state.particles.filter(pt => { pt.life -= dt; pt.x += (pt.vx || 0); pt.y += (pt.vy || 0); return pt.life > 0 }); if (state.toastTimer > 0) { state.toastTimer -= dt; if (state.toastTimer <= 0) $('toast').style.display = 'none' } state.interact = nearestInteractable(); $('prompt').style.display = state.interact ? 'block' : 'none'; $('prompt').textContent = state.interact ? `[ E ] ${state.interact.kind === 'station' ? 'INVESTIGAR ENIGMA' : state.interact.kind === 'portal' ? 'ENTRAR: ' + state.interact.name : state.interact.kind === 'burro' ? 'CONVERSAR' : 'VOLTAR AO PÂNTANO'}` : ''; if (p.x > z.width - 28 && state.zone !== 'hub') { $('prompt').style.display = 'block'; $('prompt').textContent = '[ H ] VOLTAR AO PÂNTANO' }
+        if (state.zone === 'hub' && allSeals() && state.emblems.size === 4 && !state.solved.has(9)) {/* o portal do castelo já estará ativo */ }
+      }
+      function rect(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)) }
+      function pixelText(txt, x, y, size = 8, color = '#fff', align = 'left') { ctx.font = `bold ${size}px monospace`; ctx.textAlign = align; ctx.fillStyle = '#102016'; ctx.fillText(txt, x + 1, y + 1); ctx.fillStyle = color; ctx.fillText(txt, x, y) }
+      function drawCloud(x, y, scale = 1) { rect(x, y, 25 * scale, 5 * scale, '#b0d9b5'); rect(x + 5 * scale, y - 4 * scale, 13 * scale, 5 * scale, '#c8e6c2'); rect(x + 16 * scale, y - 2 * scale, 13 * scale, 4 * scale, '#a4d3ac') }
+      function drawTree(x, y, scale = 1, dark = false) { const trunk = dark ? '#344b3b' : '#62452e'; rect(x + 8 * scale, y, 12 * scale, 85 * scale, trunk); rect(x + 3 * scale, y + 25 * scale, 6 * scale, 48 * scale, dark ? '#273d31' : '#513925'); rect(x + 17 * scale, y + 40 * scale, 8 * scale, 42 * scale, dark ? '#293f32' : '#543b28'); rect(x + 5 * scale, y + 3 * scale, 4 * scale, 58 * scale, dark ? '#50654a' : '#93603a'); for (const [dx, dy, r] of [[0, 0, 20], [18, -10, 18], [34, 5, 16], [-12, 10, 15], [10, 18, 18]]) { rect(x + dx * scale, y + dy * scale, r * scale, r * .75 * scale, dark ? '#17472e' : '#237341'); rect(x + (dx + 4) * scale, y + (dy + 3) * scale, (r * .48) * scale, (r * .28) * scale, dark ? '#287e44' : '#55a84d') } }
+      function drawBackground(theme, camera) {
+        let sky = '#4d9b83', far = '#27604d', mid = '#1d543a', fol = '#247744', ground = '#63452c', grass = '#6dc451'; if (theme === 'market') { sky = '#83b3a1'; far = '#587b52'; mid = '#467348'; fol = '#638b4a'; ground = '#94663b'; grass = '#9acb62' } if (theme === 'arena') { sky = '#d78c55'; far = '#804f3b'; mid = '#613c34'; fol = '#55793e'; ground = '#76533f'; grass = '#93a64b' } if (theme === 'tower') { sky = '#293e4a'; far = '#263b3b'; mid = '#183b30'; fol = '#235642'; ground = '#49453a'; grass = '#5d984a' } if (theme === 'castle') { sky = '#4c5874'; far = '#3b4b50'; mid = '#263f3b'; fol = '#285443'; ground = '#58534a'; grass = '#69964b' }
+        rect(0, 0, W, H, sky); if (theme === 'swamp') { rect(0, 0, W, 70, '#286b69'); rect(0, 70, W, 60, '#317e71') } else { for (let i = 0; i < 7; i++) { drawCloud((i * 93 - camera * .12) % 560 - 50, 22 + (i % 3) * 15, .7 + (i % 2) * .2) } }
+        // far canopy and hills
+        for (let i = 0; i < 9; i++) { let x = ((i * 92 - camera * .18) % 620) - 65; rect(x, 94 + (i % 3) * 9, 65, 90, far); rect(x + 8, 80 + (i % 3) * 9, 45, 30, far); rect(x + 16, 72 + (i % 3) * 9, 26, 18, '#347b57') }
+        for (let i = 0; i < 7; i++) { let x = ((i * 117 - camera * .32) % 620) - 70; drawTree(x, 62 + (i % 3) * 4, .85 + (i % 2) * .25, true) }
+        // large tree trunks and light patches
+        for (let i = 0; i < 7; i++) { let x = ((i * 155 - camera * .52) % 760) - 100; const h = 160 + (i % 3) * 26; rect(x, 15, 18, h, '#674533'); rect(x + 5, 15, 4, h, '#a16d43'); rect(x + 18, 55, 7, h - 38, '#503a2b'); rect(x - 5, 145, 45, 7, '#5c3d2b'); rect(x + 18, 28, 3, 55, '#b17a4d') }
+        // leaf silhouettes
+        for (let i = 0; i < 10; i++) { let x = ((i * 83 - camera * .65) % 620) - 45; const y = 65 + (i % 4) * 23; rect(x, y, 42, 13, mid); rect(x + 8, y - 10, 24, 12, fol); rect(x - 5, y + 8, 20, 12, fol); rect(x + 27, y + 10, 21, 10, '#286a3e'); rect(x + 12, y + 3, 9, 4, '#6bbd57') }
+        // foreground edge
+        rect(0, FLOOR, W, H - FLOOR, ground); rect(0, FLOOR, W, 5, grass); for (let i = 0; i < 60; i++) { const x = (i * 37 - camera * .92) % 500; rect(x, FLOOR + 8 + (i % 5) * 5, 2 + (i % 3), 2, i % 2 ? '#805a39' : '#3c4932') } for (let i = 0; i < 15; i++) { let x = (i * 41 - camera * .8) % 500; rect(x, FLOOR - 3 - (i % 3) * 2, 3, 4, i % 2 ? '#b1d65b' : '#3e9b4a') }
+        // distant mushrooms and reeds
+        for (let i = 0; i < 12; i++) { let x = ((i * 71 - camera * .75) % 520); rect(x, FLOOR - 22 - (i % 3) * 4, 3, 18, '#467d3e'); rect(x - 4, FLOOR - 25 - (i % 3) * 4, 11, 5, i % 2 ? '#d3b65e' : '#a4d35b') }
+      }
+      function drawPlatform(p) { rect(p.x, p.y, p.w, 8, '#586e66'); rect(p.x, p.y, p.w, 3, '#9bc66a'); for (let x = p.x + 4; x < p.x + p.w; x += 11) { rect(x, p.y + 4, 6, 4, '#455b54'); rect(x + 2, p.y + 1, 3, 2, '#c5d98a') } }
+      function drawOgre(x, y, frame = 0, face = 1, inv = 0) {
+        ctx.save(); ctx.translate(Math.round(x + 9), Math.round(y)); ctx.scale(face, 1); ctx.translate(-9, 0); if (inv > 0 && Math.floor(performance.now() / 80) % 2 === 0) ctx.globalAlpha = .45;
+        // shadow
+        rect(2, 25, 14, 3, '#182118');
+        // legs / boots
+        rect(4, 20, 4, 5, '#63442e'); rect(11, 20, 4, 5, '#63442e'); rect(3, 24, 6, 3, '#493323'); rect(11, 24, 6, 3, '#493323');
+        // tunic
+        rect(3, 12, 12, 9, '#b9b6a0'); rect(4, 13, 10, 6, '#dedbc2'); rect(7, 13, 3, 7, '#75694f'); rect(3, 18, 12, 3, '#71664e');
+        // arms
+        rect(1, 13, 3, 7, '#8aba55'); rect(15, 13, 3, 7, '#8aba55'); rect(1, 18, 3, 3, '#9bcc61'); rect(15, 18, 3, 3, '#9bcc61');
+        // neck and head
+        rect(6, 9, 7, 5, '#8fbd52'); rect(4, 3, 11, 8, '#91c654'); rect(2, 5, 4, 3, '#80ad46'); rect(14, 5, 4, 3, '#80ad46'); rect(0, 4, 5, 2, '#a2d366'); rect(15, 4, 5, 2, '#a2d366');
+        // ears
+        rect(1, 2, 4, 3, '#86b84d'); rect(2, 3, 2, 1, '#d69b80'); rect(14, 2, 4, 3, '#86b84d'); rect(15, 3, 2, 1, '#d69b80');
+        // face / nose
+        rect(5, 5, 3, 2, '#263324'); rect(11, 5, 3, 2, '#263324'); rect(6, 5, 1, 1, '#f3f3cf'); rect(12, 5, 1, 1, '#f3f3cf'); rect(8, 8, 4, 2, '#74a342'); rect(9, 9, 3, 1, '#5b8239'); rect(7, 10, 6, 1, '#4e5938');
+        // vest straps
+        rect(5, 12, 2, 6, '#76502d'); rect(12, 12, 2, 6, '#76502d'); rect(7, 14, 4, 2, '#806039');
+        ctx.restore()
+      }
+      function drawDonkey(x, y) { ctx.save(); rect(x + 2, y + 23, 24, 3, '#17241a'); rect(x + 5, y + 13, 5, 11, '#77604a'); rect(x + 18, y + 13, 5, 11, '#77604a'); rect(x + 4, y + 5, 19, 12, '#8a8170'); rect(x + 17, y + 3, 9, 8, '#8e8574'); rect(x + 18, y - 3, 3, 8, '#706659'); rect(x + 23, y - 4, 3, 8, '#706659'); rect(x + 21, y + 1, 2, 2, '#141d16'); rect(x + 24, y + 7, 5, 3, '#413b32'); rect(x + 3, y + 7, 5, 5, '#b8b0a0'); rect(x + 7, y + 16, 14, 3, '#655546'); ctx.restore() }
+      function drawFarquaad(x, y) { rect(x + 4, y + 22, 12, 3, '#221c2b'); rect(x + 6, y + 16, 9, 7, '#a93632'); rect(x + 5, y + 9, 11, 8, '#cf3934'); rect(x + 3, y + 5, 15, 6, '#efc8a2'); rect(x + 5, y + 2, 11, 4, '#e4bb98'); rect(x + 5, y - 1, 12, 3, '#5b2b20'); rect(x + 7, y + 5, 2, 2, '#1e1b1a'); rect(x + 13, y + 5, 2, 2, '#1e1b1a'); rect(x + 8, y + 8, 5, 1, '#7c4335'); rect(x + 1, y + 10, 4, 7, '#e9c79b'); rect(x + 17, y + 10, 4, 7, '#e9c79b') }
+      function drawGuard(x, y, stun = 0) { rect(x + 3, y + 22, 12, 3, '#17231a'); rect(x + 4, y + 13, 5, 10, '#5c6670'); rect(x + 10, y + 13, 5, 10, '#5c6670'); rect(x + 3, y + 5, 14, 11, '#88939a'); rect(x + 4, y + 1, 12, 5, '#9aa3a7'); rect(x + 8, y - 1, 5, 3, '#c8c6b2'); rect(x + 6, y + 8, 2, 2, '#1d2424'); rect(x + 12, y + 8, 2, 2, '#1d2424'); rect(x + 1, y + 11, 3, 8, '#724c2e'); rect(x + 17, y + 7, 2, 17, '#61472e'); rect(x + 16, y + 5, 4, 4, '#a8c4c9'); if (stun > 0) { pixelText('Zz', x + 18, y - 8, 8, '#fff2a4') } }
+      function drawStation(o, camera) { const x = Math.round(o.x - camera), y = FLOOR - 27; if (o.type === 'stall') { rect(x - 15, y + 10, 34, 16, '#90613a'); rect(x - 18, y + 2, 40, 8, '#cda34a'); rect(x - 13, y - 5, 6, 18, '#f0c86a'); rect(x - 5, y - 5, 6, 18, '#b54f3b'); rect(x + 4, y - 5, 6, 18, '#e9d18e'); rect(x - 18, y - 7, 40, 5, '#65422b'); drawDonkey(x + 25, y + 2) } if (o.type === 'chest') { rect(x - 13, y + 9, 32, 17, '#765033'); rect(x - 15, y + 4, 36, 8, '#b27a3f'); rect(x - 14, y + 3, 34, 3, '#e4b45b'); rect(x, y + 9, 5, 8, '#e9ce69'); rect(x + 1, y + 12, 3, 3, '#6c4a22'); drawGuard(x + 25, y + 5, 0) } if (o.type === 'letters') { rect(x - 15, y + 2, 34, 24, '#62432d'); rect(x - 11, y - 8, 27, 14, '#e7d9a6'); pixelText('M O', x + 2, y + 1, 7, '#385337', 'center'); pixelText('E D A', x + 2, y + 9, 5, '#385337', 'center'); drawDonkey(x + 24, y + 5) } if (o.type === 'bananas') { rect(x - 14, y + 8, 32, 18, '#76502b'); for (let i = 0; i < 3; i++) { rect(x - 9 + i * 8, y + 3, 6, 3, '#f4cf42'); rect(x - 8 + i * 8, y + 1, 6, 3, '#e5b52f'); rect(x - 7 + i * 8, y + 5, 6, 3, '#d99b27') } pixelText('BANANA', x + 2, y + 21, 5, '#fff1ac', 'center') } if (o.type === 'photo') { rect(x - 16, y - 8, 34, 25, '#91633d'); rect(x - 12, y - 5, 26, 17, '#dfd9ab'); for (let i = 0; i < 5; i++)rect(x - 10 + i * 5, y + 3 - (i % 2) * 4, 3, 7, '#b16b43'); rect(x - 16, y + 18, 34, 5, '#63452d'); drawDonkey(x + 23, y + 3) } if (o.type === 'podium') { rect(x - 17, y + 7, 12, 19, '#a9aeb0'); rect(x - 4, y + 1, 12, 25, '#d7b64d'); rect(x + 9, y + 9, 12, 17, '#a9aeb0'); pixelText('1', x + 2, y + 17, 8, '#54431e', 'center'); drawGuard(x - 35, y + 5, 0) } if (o.type === 'board') { rect(x - 14, y - 10, 30, 34, '#69492e'); rect(x - 10, y - 6, 22, 24, '#e3d6a5'); pixelText('3/4', x + 1, y + 2, 8, '#315c39', 'center'); pixelText('C(n,p)', x + 1, y + 12, 6, '#315c39', 'center') } if (o.type === 'table') { rect(x - 16, y + 6, 34, 5, '#95633c'); rect(x - 12, y + 11, 4, 15, '#65432a'); rect(x + 10, y + 11, 4, 15, '#65432a'); rect(x - 8, y - 2, 8, 8, '#d7bd55'); rect(x + 2, y - 2, 8, 8, '#d7bd55'); pixelText('3M 2H', x + 1, y + 4, 5, '#26331c', 'center') } if (o.type === 'octagon') { ctx.fillStyle = '#b5b7a1'; ctx.fillRect(x - 12, y - 7, 28, 28); ctx.fillStyle = '#4c6c48'; ctx.beginPath(); ctx.moveTo(x - 4, y - 9); ctx.lineTo(x + 8, y - 9); ctx.lineTo(x + 16, y - 1); ctx.lineTo(x + 16, y + 11); ctx.lineTo(x + 8, y + 19); ctx.lineTo(x - 4, y + 19); ctx.lineTo(x - 12, y + 11); ctx.lineTo(x - 12, y - 1); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#e3d6a4'; ctx.stroke(); pixelText('8', x + 2, y + 8, 9, '#fff0b1', 'center') } if (o.type === 'boss') { drawFarquaad(x - 7, y + 2); rect(x - 22, y + 25, 42, 3, '#483d39'); pixelText('FARQUAAD', x, y - 14, 6, '#fff3be', 'center') } }
+      function drawPortal(p, camera) { const x = Math.round(p.x - camera), y = FLOOR - 39; rect(x - 14, y + 8, 28, 31, '#51452f'); rect(x - 10, y + 4, 20, 35, '#a58a4e'); rect(x - 7, y + 8, 14, 31, '#253c31'); rect(x - 5, y + 11, 10, 27, p.zone === 'castle' ? '#8f4038' : '#4c8b69'); rect(x - 13, y + 3, 26, 5, '#d5bf70'); rect(x - 16, y + 34, 32, 5, '#65543b'); if (p.zone === 'castle' && !allSeals()) { rect(x - 8, y + 16, 16, 17, '#493d42'); pixelText('X', x, y + 28, 9, '#ffce5a', 'center') } else { for (let i = 0; i < 3; i++)rect(x - 8 + i * 6, y + 12 + (i % 2) * 3, 3, 16, ['#7ecb71', '#e2c66a', '#8cb4db'][i]); rect(x - 2, y - 3, 4, 4, '#f8e18b') } pixelText(p.label.slice(0, 7), x, y - 4, 6, '#fff0b7', 'center'); if (p.zone !== 'castle' && isZoneClear(p.zone)) pixelText('✓', x + 16, y - 8, 10, '#e8dc7a', 'center'); }
+      function drawWorld() {
+        const z = currentZone(), cam = state.camera; drawBackground(z.theme, cam); for (const p of z.platforms || []) drawPlatform({ x: p.x - cam, y: p.y, w: p.w }); if (state.zone === 'hub') { drawDonkey(75 - cam, FLOOR - 27); for (const po of z.portals) drawPortal(po, cam); pixelText('PROCURE OS QUATRO EMBLEMAS', W / 2, 37, 9, '#f4e6ac', 'center'); pixelText('VISITE AS REGIÕES NA ORDEM QUE PREFERIR', W / 2, 49, 6, '#e5e5b0', 'center') } else { for (const st of z.stations) { const o = { ...st, done: state.solved.has(st.q) }; drawStation(o, cam); if (o.done) { pixelText('✓', o.x - cam, FLOOR - 52, 12, '#e5e879', 'center') } else { pixelText('?', o.x - cam, FLOOR - 55, 9, '#fff3ad', 'center') } } for (const e of state.enemies) { if (e.alive) drawGuard(e.x - cam, FLOOR - 25, e.stun) } if (z.theme === 'castle') { drawFarquaad(690 - cam, FLOOR - 26); pixelText('LORDE FARQUAAD', 690 - cam, FLOOR - 44, 6, '#ffe9a8', 'center') } pixelText('H: VOLTAR AO PÂNTANO', W - 8, 18, 6, '#fff0ba', 'right') }
+        for (const it of state.coins) { if (it.taken) continue; const x = it.x - cam; rect(x - 3, it.y - 5, 7, 11, '#efcd3b'); rect(x - 1, it.y - 4, 3, 9, '#fff1a0'); rect(x - 4, it.y - 3, 1, 6, '#a77b24') } for (const it of state.waffles) { if (it.taken) continue; const x = it.x - cam; rect(x - 6, it.y - 5, 12, 10, '#d79b42'); rect(x - 4, it.y - 3, 3, 3, '#f4d37a'); rect(x + 1, it.y - 3, 3, 3, '#f4d37a'); rect(x - 4, it.y + 1, 3, 2, '#f4d37a'); rect(x + 1, it.y + 1, 3, 2, '#f4d37a') } for (const it of state.potions) { if (it.taken) continue; const x = it.x - cam; rect(x - 4, it.y - 4, 8, 9, '#a56bd1'); rect(x - 2, it.y - 8, 4, 4, '#e7dce8'); rect(x - 3, it.y - 2, 6, 4, '#65d6aa') }
+        // roaming fireflies
+        for (let i = 0; i < 15; i++) { const x = (i * 53 + Math.sin(performance.now() / 900 + i) * 9 - cam * .15) % W; const y = 60 + (i * 31) % 115 + Math.sin(performance.now() / 400 + i) * 3; rect(x, y, 2, 2, '#e6e47d') }
+        if (state.roar > 0) { ctx.strokeStyle = `rgba(241,230,153,${state.roar * 1.8})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(state.player.x + PLAYER_W / 2 - cam, state.player.y + 13, 25 + (0.48 - state.roar) * 145, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(state.player.x + PLAYER_W / 2 - cam, state.player.y + 13, 18 + (0.48 - state.roar) * 105, 0, Math.PI * 2); ctx.stroke() }
+        for (const pt of state.particles) { if (pt.type === 'wave') { ctx.strokeStyle = `rgba(230,239,177,${pt.life * 1.6})`; ctx.beginPath(); ctx.arc(pt.x - cam, pt.y, 20 * (1 - pt.life), 0, Math.PI * 2); ctx.stroke() } else if (pt.type === 'spark') { rect(pt.x - cam, pt.y, 3, 3, '#fff0a5'); rect(pt.x - cam + 3, pt.y - 3, 2, 2, '#7dd66b') } else { rect(pt.x - cam, pt.y, 3, 2, '#b3a17c') } }
+        const p = state.player; drawOgre(p.x - cam, p.y, p.frame, p.face, p.inv); if (state.player.inv > 0 && Math.floor(performance.now() / 120) % 2 === 0) { rect(p.x - cam - 1, p.y - 1, 20, 2, '#f4eb99') }
+        // zone border and floor accents
+        rect(0, FLOOR + 1, W, 1, '#263d2c');
+      }
+      function render() { ctx.clearRect(0, 0, W, H); drawWorld(); if (state.mode === 'pause') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(0, 0, W, H) } if (state.mode === 'dialog' || state.mode === 'talk' || state.mode === 'journal') { ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(0, 0, W, H) } }
+      function loop(now) { const dt = Math.min(.035, (now - lastTime) / 1000 || 0); lastTime = now; if (state.mode === 'play') update(dt); if (shake > 0) { shake = Math.max(0, shake - 25 * dt); ctx.save(); ctx.translate(rand(-shake, shake), rand(-shake, shake)); render(); ctx.restore() } else render(); requestAnimationFrame(loop) }
+
+      function startGame() { state.zone = 'hub'; state.score = 0; state.onions = 0; state.solved.clear(); state.emblems.clear(); state.player = { x: 70, y: FLOOR - PLAYER_H, vx: 0, vy: 0, ground: true, face: 1, frame: 0, hp: 3, inv: 0, jumps: 0 }; state.camera = 0; state.mode = 'play'; state.talked = false; loadZoneItems(); updateHud(); closeOverlay('start'); toast('Converse com Burro usando E. Depois explore os portais!', 3500); }
+      function resetAndStart() { closeOverlay('ending'); startGame() }
+
+      $('startBtn').addEventListener('click', () => { sfx(440, .08); startGame() });
+      $('howBtn').addEventListener('click', () => openTalk('COMO JOGAR', 'Explore as regiões pelo pântano. Use ← → ou A/D para andar; Espaço, W ou ↑ para pular; E para conversar, entrar em portais e investigar enigmas; X ou R para rugir e afastar guardas; I abre o caderno de fórmulas; H volta ao pântano; P pausa. Nos enigmas, escolha o método e digite o resultado. Você pode tentar novamente sem perder vida.', 'CONTROLES'));
+      $('talkOk').addEventListener('click', () => { closeOverlay('talk'); state.mode = state.talkReturnMode || 'play' });
+      $('methodGrid').addEventListener('click', e => { const b = e.target.closest('.method'); if (b) chooseMethod(b) });
+      $('checkBtn').addEventListener('click', submitAnswer); $('answerInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer() }); $('continueBtn').addEventListener('click', finishChallenge); $('closeDialog').addEventListener('click', () => { closeOverlay('dialog'); state.mode = 'play' });
+      $('resumeBtn').addEventListener('click', () => pauseGame()); $('journalBtn').addEventListener('click', () => { closeOverlay('pause'); state.mode = 'play'; toggleJournal() }); $('exitBtn').addEventListener('click', () => { closeOverlay('pause'); state.mode = 'start'; openOverlay('start') }); $('journalClose').addEventListener('click', () => { closeOverlay('journal'); state.mode = 'play' }); $('againBtn').addEventListener('click', resetAndStart);
+      window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', ' ', 'arrowup'].includes(k)) e.preventDefault(); if (k === 'arrowleft' || k === 'a') keys.left = true; if (k === 'arrowright' || k === 'd') keys.right = true; if ((k === ' ' || k === 'arrowup' || k === 'w') && !e.repeat) jump(); if ((k === 'e' || k === 'enter') && !e.repeat) { if (state.mode === 'play') interact(); else if (state.mode === 'dialog' && $('continueBtn').style.display !== 'none') finishChallenge() } if (k === 'x' || k === 'r') roar(); if (k === 'i') toggleJournal(); if (k === 'h' && state.mode === 'play' && state.zone !== 'hub') enterZone('hub'); if (k === 'p') pauseGame(); if (k === 'escape') { if (state.mode === 'dialog') { closeOverlay('dialog'); state.mode = 'play' } else if (state.mode === 'talk') { closeOverlay('talk'); state.mode = 'play' } else if (state.mode === 'journal') { closeOverlay('journal'); state.mode = 'play' } else if (state.mode === 'play') pauseGame(); } });
+      window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'arrowleft' || k === 'a') keys.left = false; if (k === 'arrowright' || k === 'd') keys.right = false });
+      document.querySelectorAll('[data-hold]').forEach(b => { const key = b.dataset.hold; const on = e => { e.preventDefault(); keys[key] = true }; const off = e => { e.preventDefault(); keys[key] = false }; b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off) });
+      document.querySelectorAll('[data-action]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (b.dataset.action === 'jump') jump(); if (b.dataset.action === 'interact') interact(); if (b.dataset.action === 'roar') roar() }));
+      $('bestStart').textContent = state.best;
+      updateHud(); loadZoneItems(); requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+
+</html>
